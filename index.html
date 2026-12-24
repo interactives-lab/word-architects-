@@ -30,6 +30,10 @@ h2{font-family:var(--d);font-weight:400;font-size:30px;letter-spacing:2px;margin
 .card .st{margin-top:auto;padding-top:10px;display:flex;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:600}
 .chip{border-radius:10px;padding:2px 8px;background:#eef2f7;color:#41506a}.chip.ok{background:#dff5e7;color:#17683d}.chip.y{background:#fff2c7;color:#7a5600}
 .card.done .n{color:#17683d}
+.card.lock,.card.r.lock{background:rgba(255,255,255,.1);color:#c9d8ec;box-shadow:none;cursor:default}.card.lock:hover{transform:none;box-shadow:none}.card.lock .n,.card.lock.r .n{color:#8fa3c0}.card.lock .t{color:#dfe8f5}.card.lock .bs{color:#8fa3c0}.card.lock .chip{background:rgba(255,255,255,.12);color:#c9d8ec}
+.card.next{outline:4px solid var(--yel);outline-offset:3px}.card.next .chip.go{background:var(--yel);color:var(--ink)}
+.final.lock{filter:grayscale(1) brightness(.6);cursor:default}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#fff;color:var(--blue);font-weight:600;font-size:14px;border-radius:14px;padding:12px 20px;box-shadow:0 12px 34px rgba(0,0,0,.45);z-index:60}
 .card.r{background:#12335E;color:#fff}.card.r .n{font-size:15px;letter-spacing:2px;color:var(--yel);line-height:1.6}.card.r .bs{color:#c9d8ec}.card.r .chip{background:rgba(255,255,255,.14);color:#fff}.card.r .chip.ok{background:#2f9e62;color:#fff}
 .final{display:block;margin-top:14px;background:#050608;border-radius:20px;padding:26px 28px;box-shadow:0 16px 40px rgba(0,0,0,.5);background-image:radial-gradient(420px 220px at 78% 40%,rgba(255,190,110,.35),transparent 70%)}
 .final .k{font-size:11px;letter-spacing:3px;font-weight:700;color:var(--org)}.final .t{font-family:var(--d);font-size:clamp(34px,5vw,54px);letter-spacing:2px}.final p{font-size:14px;color:#cfd6da;max-width:560px}
@@ -47,27 +51,32 @@ footer{margin-top:40px;font-size:12px;color:#8fa3c0;display:flex;gap:16px;flex-w
   <div class="who"><small>PLAYER</small><b id="who">?</b><button id="chg">Not you? Change number</button></div></header>
  <div class="pass"><div><b id="pDone">0</b><span>of 46 games finished</span><div class="bar"><i id="pBar" style="width:0"></i></div></div><div><b id="pBadge">0</b><span>badges earned</span></div><div><b id="pRank">APPRENTICE</b><span id="pNext"></span></div></div>
  <div id="worlds"></div>
- <footer><span>Your badges are saved on this device.</span><a href="teacher.html">Teacher page</a></footer>
+ <footer><span id="syncMsg">Your badges are saved on this device.</span><a href="teacher.html">Teacher page</a></footer>
 </div>
 <div class="ov" id="ov"><div class="box"><div class="h">WHO IS PLAYING?</div><p>Type the number your teacher gave you.</p><input id="num" inputmode="numeric" maxlength="3"><button id="go">START</button><div class="err" id="err"></div></div></div>
 <script>
 (function(){
  var G=WA_GAMES, $=function(i){return document.getElementById(i)};
  function J(k){ try{ return JSON.parse(localStorage.getItem(k)||"{}"); }catch(e){ return {}; } }
- function draw(){ var P=J("wa-passport"), D=J("wa-done"), h="", w=-1, done=0, badges=0;
+ function draw(){ var P=J("wa-passport"), D=J("wa-done"), h="", w=-1, done=0, badges=0, nextSet=0, BY={}; G.list.forEach(function(g){ BY[g.id]=g; });
   G.list.forEach(function(g){ var p=P[g.id]||null, d=D[g.id]||0, fin=d>0||(p&&g.kind!=="x"&&p.badges>0&&false); if(d>0)done++; if(p)badges+=p.badges||0;
    if(g.kind==="f")return;
    if(g.world!==w){ if(w>=0)h+="</div>"; w=g.world; var W=G.worlds[w]; h+="<h2>"+W[2]+" <em>"+W[0]+"–"+W[1]+"</em></h2><div class='sub'>"+W[3]+"</div><div class='grid'>"; }
-   var st=(d>0?"<span class='chip ok'>&#10003; Finished</span>":p?"<span class='chip y'>Started</span>":"<span class='chip'>New</span>")+(p&&p.badges?"<span class='chip'>"+p.badges+" badge"+(p.badges>1?"s":"")+"</span>":"")+(p&&p.score?"<span class='chip'>Best "+p.score+"</span>":"");
-   h+="<a class='card "+(g.kind==="r"?"r ":"")+(d>0?"done":"")+"' href='play/"+g.id+"/index.html'><div class='n'>"+(g.kind==="r"?"REVIEW "+g.span:g.n)+"</div><div class='t'>"+g.title+"</div><div class='bs'>"+(g.kind==="r"?"Blueprints "+g.span:g.bases)+"</div><div class='st'>"+st+"</div></a>"; });
+   var open=WAT.unlocked(g.id), isNext=open&&!d&&!nextSet; if(isNext)nextSet=1;
+   var label=function(x){ return x.kind==="r"?"Review "+x.span:"Blueprint "+x.n; };
+   var st=!open?"<span class='chip'>&#128274; Finish "+label(BY[WAT.before(g.id)])+" first</span>":(d>0?"<span class='chip ok'>&#10003; Finished</span>":isNext?"<span class='chip go'>&#9654; Play next</span>":p?"<span class='chip y'>Started</span>":"<span class='chip'>New</span>")+(p&&p.badges?"<span class='chip'>"+p.badges+" badge"+(p.badges>1?"s":"")+"</span>":"")+(p&&p.score?"<span class='chip'>Best "+p.score+"</span>":"");
+   var cls="card "+(g.kind==="r"?"r ":"")+(d>0?"done ":"")+(open?"":"lock ")+(isNext?"next":""), inner="<div class='n'>"+(g.kind==="r"?"REVIEW "+g.span:g.n)+"</div><div class='t'>"+g.title+"</div><div class='bs'>"+(g.kind==="r"?"Blueprints "+g.span:g.bases)+"</div><div class='st'>"+st+"</div>";
+   h+=open?"<a class='"+cls+"' href='play/"+g.id+"/index.html'>"+inner+"</a>":"<div class='"+cls+"'>"+inner+"</div>"; });
   h+="</div>"; var f=G.list[G.list.length-1], pf=P.f30, df=D.f30||0;
-  h+="<h2>THE FINALE</h2><div class='sub'>Play this last. It uses every base you have learned.</div><a class='final' href='play/f30/index.html'><div class='k'>ALL THIRTY BLUEPRINTS</div><div class='t'>THE LAST BLUEPRINT</div><p>The world has gone dark. Carry your lantern through five lands, then face the Eclipse.</p><div class='st' style='margin-top:12px;display:flex;gap:6px;font-size:11px;font-weight:600'>"+(df?"<span class='chip ok'>&#10003; Finished</span>":"<span class='chip' style='background:rgba(255,255,255,.14);color:#fff'>"+(pf?"Started":"New")+"</span>")+"</div></a>";
+  var fo=WAT.unlocked('f30'); h+="<h2>THE FINALE</h2><div class='sub'>Play this last. It uses every base you have learned.</div><"+(fo?"a class='final' href='play/f30/index.html'":"div class='final lock'")+"><div class='k'>ALL THIRTY BLUEPRINTS</div><div class='t'>THE LAST BLUEPRINT</div><p>The world has gone dark. Carry your lantern through five lands, then face the Eclipse.</p><div class='st' style='margin-top:12px;display:flex;gap:6px;font-size:11px;font-weight:600'>"+(df?"<span class='chip ok'>&#10003; Finished</span>":"<span class='chip' style='background:rgba(255,255,255,.14);color:#fff'>"+(fo?(pf?"Started":"New"):"&#128274; Finish Review 29–30 first")+"</span>")+"</div></"+(fo?"a":"div")+">";
   $("worlds").innerHTML=h; $("pDone").textContent=done; $("pBar").style.width=(done/46*100)+"%"; $("pBadge").textContent=badges;
   var ranks=[[0,"APPRENTICE"],[8,"BUILDER"],[20,"SITE LEADER"],[34,"MASTER BUILDER"],[46,"GRAND ARCHITECT"]], r=0; while(r<ranks.length-1&&done>=ranks[r+1][0])r++; $("pRank").textContent=ranks[r][1]; $("pNext").textContent=r<ranks.length-1?"Finish "+(ranks[r+1][0]-done)+" more to reach "+ranks[r+1][1].toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()}):"Every game finished!";
   $("who").textContent=WAT.student()||"?"; }
  function ask(){ $("ov").classList.add("on"); $("num").value=""; setTimeout(function(){ $("num").focus(); },50); }
- function go(){ var v=$("num").value.trim(); if(!/^\d{1,3}$/.test(v)||+v<1){ $("err").textContent="Type a number, like 7 or 21."; return; } WAT.setStudent(String(+v)); $("ov").classList.remove("on"); draw(); }
+ function load(force){ if(!WAT.roams||!WAT.student()){ draw(); return; } $("syncMsg").textContent="Loading your progress…"; WAT.sync(function(ok){ $("syncMsg").innerHTML=ok?"Your progress is loaded. <a href='#' id='rf' style='text-decoration:underline'>Refresh</a>":"Could not load your progress from other devices. <a href='#' id='rf' style='text-decoration:underline'>Try again</a>"; var rf=$("rf"); if(rf)rf.onclick=function(e){ e.preventDefault(); load(true); }; draw(); },force); }
+ function go(){ var v=$("num").value.trim(); if(!/^\d{1,3}$/.test(v)||+v<1){ $("err").textContent="Type a number, like 7 or 21."; return; } WAT.setStudent(String(+v)); $("ov").classList.remove("on"); draw(); load(true); }
  $("go").onclick=go; $("num").addEventListener("keydown",function(e){ if(e.key==="Enter")go(); }); $("chg").onclick=ask;
- draw(); if(!WAT.student())ask(); addEventListener("pageshow",draw);
+ draw(); if(!WAT.student())ask(); else load(false); addEventListener("pageshow",draw);
+ var lk=(location.search.match(/[?&]locked=([a-z]\d+)/)||[])[1]; if(lk){ var BYI={}; G.list.forEach(function(g){ BYI[g.id]=g; }); var pv=BYI[WAT.before(lk)], t=document.createElement("div"); t.className="toast"; t.innerHTML="&#128274; That one is locked. Finish <b>"+(pv?(pv.kind==="r"?"Review "+pv.span:"Blueprint "+pv.n)+": "+pv.title:"the game before it")+"</b> first."; document.body.appendChild(t); setTimeout(function(){ t.remove(); },6000); try{ history.replaceState(null,"","index.html"); }catch(e){} }
 })();
 </script></body></html>

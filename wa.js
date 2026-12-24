@@ -18,11 +18,30 @@
   /* shared devices: each player number keeps its own badges and saved games */
   function swap(old,nw){ try{ var keep={}, i, k, keys=[]; for(i=0;i<localStorage.length;i++)keys.push(localStorage.key(i)); keys.forEach(function(k){ if(k==="wa-student"||k==="wa-music"||k==="wa-sound"||k.indexOf("wa-store-")===0)return; keep[k]=localStorage.getItem(k); localStorage.removeItem(k); });
     put("wa-store-"+old,JSON.stringify(keep)); var inb=JSON.parse(get("wa-store-"+nw)||"{}"); for(k in inb)put(k,inb[k]); snap={}; try{ snap=JSON.parse(get("wa-passport")||"{}"); }catch(e){} }catch(e){} }
-  var WAT=window.WAT={ game:game, connected:!!action, student:student,
+  /* ---- locking: a game opens when the one before it is finished ---- */
+  var ORDER=(function(){ var o=[], p=function(n){ return (n<10?"0":"")+n; }, n; for(n=1;n<=30;n++){ o.push("b"+p(n)); if(n%2===0)o.push("r"+p(n/2)); } o.push("f30"); return o; })();
+  function bpOf(id){ return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
+  function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }
+  function doneMap(){ try{ return JSON.parse(get("wa-done")||"{}"); }catch(e){ return {}; } }
+  function unlocked(id){ var i=ORDER.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(bpOf(id)<=(+CFG.openUpTo||0))return true; var d=doneMap(); return !!(d[id]||d[ORDER[i-1]]); }
+  /* ---- progress follows the player number to any device (reads the published results sheet) ---- */
+  var RES=String(CFG.results||"");
+  function sync(cb,force){ var st=student(), fin=function(ok){ if(cb)try{ cb(ok); }catch(e){} };
+    if(!RES||!st||!/^https:\/\/docs\.google\.com\//.test(RES))return fin(false);
+    var stamp=0; try{ stamp=+sessionStorage.getItem("wa-sync-"+st)||0; }catch(e){}
+    if(!force&&Date.now()-stamp<120000)return fin(true);
+    var done=false, timer=setTimeout(function(){ if(!done){ done=true; fin(false); } },7000);
+    fetch(RES+(RES.indexOf("?")<0?"?":"&")+"t="+Math.floor(Date.now()/60000),{cache:"no-store"}).then(function(r){ return r.ok?r.text():Promise.reject(); }).then(function(txt){
+      var re=/WA1\|([0-9]+)\|([a-z][0-9]+)\|(done|pass)\|[0-9]+\|([^"\r\n]*)/g, m, d=doneMap(), p={}, ch=false; try{ p=JSON.parse(get("wa-passport")||"{}"); }catch(e){}
+      while((m=re.exec(txt))){ if(m[1]!==st)continue; if(m[3]==="done"){ if(!d[m[2]]){ d[m[2]]=1; ch=true; } } else { var a=m[4].split("~"), id=a[0], sc=+a[1]||0, bd=+a[2]||0, o=p[id]||(p[id]={game:"",badges:0,score:0,unit:""}); if(sc>(o.score||0)){ o.score=sc; ch=true; } if(bd>(o.badges||0)){ o.badges=bd; ch=true; } } }
+      if(ch){ put("wa-done",JSON.stringify(d)); put("wa-passport",JSON.stringify(p)); snap=p; }
+      try{ sessionStorage.setItem("wa-sync-"+st,String(Date.now())); }catch(e){}
+      if(!done){ done=true; clearTimeout(timer); fin(true); } }).catch(function(){ if(!done){ done=true; clearTimeout(timer); fin(false); } }); }
+  var WAT=window.WAT={ sync:sync, roams:!!RES, order:ORDER, unlocked:unlocked, before:function(id){ var i=ORDER.indexOf(id); return i>0?ORDER[i-1]:null; }, isTeacher:isTeacher, game:game, connected:!!action, student:student,
     setStudent:function(n){ n=String(n); var old=student(); if(old&&old!==n)swap(old,n); put("wa-student",n); started=0; begin(); bar(); },
     /* item = what was asked; ok = was this try right? The first try for each item is what the teacher sees. */
     ans:function(item,ok){ try{ var k=clean(item); if(!k)return; var r=items[k]||(items[k]={f:null,w:0,d:0}); if(r.f===null)r.f=ok?1:0; if(ok)r.d=1; else r.w++; if(!dirty[k]){ dirty[k]=1; nDirty++; } if(nDirty>=6)flush(); }catch(e){} },
-    done:function(){ try{ if(Date.now()-lastDone<60000)return; lastDone=Date.now(); flush(); var d=JSON.parse(get("wa-done")||"{}"); d[game]=(d[game]||0)+1; put("wa-done",JSON.stringify(d)); send("done",""); }catch(e){} },
+    done:function(){ try{ if(Date.now()-lastDone<60000)return; lastDone=Date.now(); flush(); var d=JSON.parse(get("wa-done")||"{}"); d[game]=(d[game]||0)+1; put("wa-done",JSON.stringify(d)); send("done",""); setTimeout(home,2600); }catch(e){} },
     key:function(o,fb){ if(o==null)return fb||"item"; if(typeof o==="string")return o; var f=["word","q","def","label","w","clue","name"],i; for(i=0;i<f.length;i++)if(typeof o[f[i]]==="string"&&o[f[i]])return o[f[i]]; return (fb||"Choice")+(o.i!=null?" "+(o.i+1):""); },
     test:function(){ return send("test","Test row from the teacher page","TEST"); },
     flush:flush, items:items };
@@ -31,13 +50,16 @@
   addEventListener("pagehide",flush); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden")flush(); });
   /* small bar: back to the menu, and who is playing */
   var barEl=null;
-  function bar(){ if(game==="menu")return; if(!barEl){ barEl=document.createElement("div"); barEl.style.cssText="position:fixed;left:50%;bottom:3px;transform:translateX(-50%);z-index:9998;font:600 11px Poppins,Arial,sans-serif;color:rgba(255,255,255,.72);background:rgba(8,12,28,.55);border-radius:10px;padding:3px 10px;white-space:nowrap"; document.body.appendChild(barEl); }
-    barEl.innerHTML='<a href="../../index.html" style="color:#FFC629;text-decoration:none">&#9666; All games</a>'+(student()?' &nbsp;·&nbsp; Player '+clean(student()):''); }
+  function bar(){ if(game==="menu")return; if(!barEl){ barEl=document.createElement("div"); barEl.style.cssText="position:fixed;left:50%;bottom:3px;transform:translateX(-50%);z-index:9998;font:600 12.5px Poppins,Arial,sans-serif;color:rgba(255,255,255,.85);background:rgba(8,12,28,.78);border-radius:12px;padding:5px 14px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)"; document.body.appendChild(barEl); }
+    barEl.innerHTML='<a href="../../index.html" style="color:#FFC629;text-decoration:none">&#8962; Home: all games</a>'+(student()?' &nbsp;·&nbsp; Player '+clean(student()):''); }
+  var homeEl=null;
+  function home(){ if(game==="menu"||homeEl)return; if(!document.getElementById("waKf")){ var st=document.createElement("style"); st.id="waKf"; st.textContent="@keyframes waPop{0%{transform:translateY(40px);opacity:0}100%{transform:translateY(0);opacity:1}}@keyframes waPulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(255,198,41,.7)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 14px rgba(255,198,41,0)}}"; document.head.appendChild(st); }
+    homeEl=document.createElement("a"); homeEl.href="../../index.html"; homeEl.innerHTML="&#10003; FINISHED! &nbsp; BACK TO ALL GAMES &#9656;"; homeEl.style.cssText="position:fixed;right:18px;bottom:18px;z-index:10000;font:400 21px Anton,Impact,sans-serif;letter-spacing:1.5px;background:#FFC629;color:#1B2430;text-decoration:none;border-radius:16px;padding:14px 28px;white-space:nowrap;animation:waPop .5s ease-out both,waPulse 1.8s ease-in-out .5s infinite"; document.body.appendChild(homeEl); if(barEl)barEl.style.display="none"; }
   function ask(){ if(student()||CFG.askNumber===false)return; var o=document.createElement("div"); o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(6,10,26,.86);display:flex;align-items:center;justify-content:center;font-family:Poppins,Arial,sans-serif";
     o.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 30px;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)"><div style="font:400 30px Anton,Impact,sans-serif;color:#12335E;letter-spacing:1px">WHO IS PLAYING?</div><div style="font-size:14px;color:#3a4656;margin:8px 0 14px">Type the number your teacher gave you.</div><input id="waNum" inputmode="numeric" maxlength="3" style="width:120px;font:400 34px Anton,Impact,sans-serif;text-align:center;border:2px solid #12335E;border-radius:12px;padding:6px;color:#12335E"><div><button id="waGo" style="margin-top:14px;font:400 18px Anton,Impact,sans-serif;letter-spacing:1px;background:#FFC629;color:#1B2430;border:0;border-radius:10px;padding:10px 26px;cursor:pointer">START</button></div><div id="waErr" style="font-size:12px;color:#c0392b;min-height:16px;margin-top:6px"></div></div>';
     document.body.appendChild(o); var inp=o.querySelector("#waNum"); setTimeout(function(){ inp.focus(); },50);
-    function go(){ var v=inp.value.trim(); if(!/^\d{1,3}$/.test(v)||+v<1){ o.querySelector("#waErr").textContent="Type a number, like 7 or 21."; return; } WAT.setStudent(String(+v)); o.remove(); }
+    function go(){ var v=inp.value.trim(); if(!/^\d{1,3}$/.test(v)||+v<1){ o.querySelector("#waErr").textContent="Type a number, like 7 or 21."; return; } WAT.setStudent(String(+v)); o.remove(); sync(function(){ if(!unlocked(game))location.replace("../../index.html?locked="+game); },true); }
     o.querySelector("#waGo").onclick=go; inp.addEventListener("keydown",function(e){ e.stopPropagation(); if(e.key==="Enter")go(); }); inp.addEventListener("keyup",function(e){ e.stopPropagation(); }); }
-  function ready(){ if(game!=="menu"){ ask(); bar(); } begin(); }
+  function ready(){ if(game!=="menu"&&student()&&!unlocked(game)){ sync(function(){ if(!unlocked(game))location.replace("../../index.html?locked="+game); },true); } if(game!=="menu"){ ask(); bar(); } begin(); }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready); else ready();
 })();
