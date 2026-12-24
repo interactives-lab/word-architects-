@@ -7,7 +7,7 @@ window.WA_CONFIG = {
   /* PROGRESS ON ANY DEVICE. Paste the "Publish to web" CSV link of your Progress tab between the quotes.
      It looks like: https://docs.google.com/spreadsheets/d/e/XXXXXXXX/pub?gid=123456&single=true&output=csv
      Leave it empty ("") to keep progress on each device only. */
-  results: "",
+  results: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRm7qT_vwD5uIP0LXDkex8qlzai0K65RxeaRcjWHZ6fL9WYdBm7EdbnwH9tgBqYYZh0LyRUq-t3Y9UU/pub?gid=524305987&single=true&output=csv",
 
   /* LOCKING. A game opens when the game before it is finished.
      lock: false        turns locking off, so every game is open.
