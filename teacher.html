@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Architects: Teacher page</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="config.js"></script><script src="wa.js"></script><script src="games.js"></script>
+<style>
+:root{--blue:#12335E;--blue2:#1D4A82;--yel:#FFC629;--org:#F26B3A;--ink:#1B2430;--mute:#5B6675;--d:Anton,Impact,sans-serif;--b:Poppins,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--b);color:var(--ink);background:#eef2f7}
+button{font-family:inherit;cursor:pointer;border:0}a{color:var(--blue2)}
+.top{background:var(--blue);color:#fff;padding:22px 0 20px}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top h1{font-family:var(--d);font-weight:400;font-size:38px;letter-spacing:2px}.top h1 span{color:var(--yel)}.top p{font-size:13px;color:#c9d8ec;margin-top:2px}
+.panel{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(18,51,94,.1);padding:18px 20px;margin-top:18px}
+h2{font-family:var(--d);font-weight:400;font-size:24px;letter-spacing:1px;color:var(--blue)}h2 small{font:500 12px var(--b);color:var(--mute);letter-spacing:0;margin-left:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:400 15px var(--d);letter-spacing:1px;background:var(--yel);color:var(--ink);border-radius:10px;padding:9px 18px}.btn.b{background:var(--blue);color:#fff}.btn.g{background:#e6ebf2;color:var(--blue)}
+.pill{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:600}.pill.ok{background:#dff5e7;color:#17683d}.pill.no{background:#fde4df;color:#a5321f}
+.drop{border:2px dashed #9fb2cc;border-radius:14px;padding:22px;text-align:center;color:var(--mute);font-size:14px;margin-top:12px;background:#f7f9fc}.drop.on{border-color:var(--org);background:#fff4ee}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.kpi div{background:#f4f7fb;border-radius:12px;padding:12px 14px}.kpi b{display:block;font:400 30px var(--d);color:var(--blue)}.kpi span{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.tabs button{font:600 13px var(--b);padding:9px 16px;border-radius:12px;background:#dfe6f0;color:var(--blue)}.tabs button.on{background:var(--blue);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:12px}th{font-weight:700;text-align:left;color:var(--mute);font-size:11px;letter-spacing:.5px;padding:6px 8px;border-bottom:2px solid #dfe6f0;position:sticky;top:0;background:#fff}td{padding:6px 8px;border-bottom:1px solid #edf1f6;vertical-align:top}
+.scroll{overflow:auto;max-height:560px}
+.gridT td,.gridT th{padding:3px;text-align:center;font-size:10.5px}.gridT th.g{writing-mode:vertical-rl;transform:rotate(180deg);height:64px;font-weight:600;color:var(--blue)}.gridT td.s{font:400 15px var(--d);color:var(--blue);text-align:right;padding-right:8px;position:sticky;left:0;background:#fff;cursor:pointer}
+.c{width:22px;height:22px;border-radius:6px;display:inline-block;line-height:22px;font-size:9.5px;font-weight:700;color:#fff}.c0{background:#edf1f6}.c1{background:#f3c94b;color:#5a4300}.c2{background:#2f9e62}.c2.low{background:#e07a4a}
+.meter{display:inline-block;width:90px;height:8px;border-radius:5px;background:#edf1f6;vertical-align:middle;margin-right:6px;overflow:hidden}.meter i{display:block;height:100%;background:#2f9e62}.meter i.mid{background:#f3c94b}.meter i.low{background:#e0563f}
+select,input[type=text]{font:500 14px var(--b);padding:8px 10px;border-radius:10px;border:1px solid #c5d0df}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}.legend{font-size:11.5px;color:var(--mute);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sample{background:#fff4ee;color:#a5321f;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin-top:12px;display:none}
+ol{margin:8px 0 0 20px;font-size:13.5px;line-height:1.65}code{background:#f0f3f8;border-radius:5px;padding:1px 5px;font-size:12px}
+@media(max-width:700px){.kpi{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div class="top"><div class="wrap"><h1>WORD ARCHITECTS <span>TEACHER PAGE</span></h1><p>See what the class knows, what they get stuck on, and how each student is doing. Students are numbers only. Nothing on this page is sent anywhere.</p></div></div>
+<div class="wrap">
+ <div class="panel"><h2>1. Recording <small>Is the site connected to your Google Form?</small></h2>
+  <div class="row" style="margin-top:10px"><span id="conn" class="pill"></span><button class="btn g" id="test">Send a test row</button><span id="testMsg" class="note" style="margin:0"></span></div>
+  <div class="note">After you send a test row, open your responses Sheet. A new row that starts with <code>WA1|TEST</code> means recording works. If no row appears, check the link in <code>config.js</code>.</div></div>
+ <div class="panel"><h2>2. Load the results <small>From your responses Sheet: File, Download, Comma Separated Values (.csv)</small></h2>
+  <div class="drop" id="drop">Drag the .csv file here, or <label style="color:var(--blue2);text-decoration:underline;cursor:pointer">choose a file<input type="file" id="file" accept=".csv,text/csv" style="display:none"></label>.<br><span style="font-size:12px">The file stays on this computer.</span></div>
+  <div class="row" style="margin-top:10px"><button class="btn g" id="demo">Show sample data</button><span class="note" style="margin:0">Sample data is made up. Use it to see how the page looks before students play.</span></div>
+  <div class="sample" id="sample">SAMPLE DATA. These 26 students are made up.</div></div>
+ <div id="dash" style="display:none">
+  <div class="panel"><h2>Class at a glance</h2><div class="kpi"><div><b id="kS">0</b><span>students with results</span></div><div><b id="kG">0</b><span>games finished, whole class</span></div><div><b id="kF">0%</b><span>answers right on the first try</span></div><div><b id="kA">0</b><span>answers recorded</span></div></div></div>
+  <div class="tabs"><button data-t="grid" class="on">Class grid</button><button data-t="items">What the class gets stuck on</button><button data-t="student">One student</button><button data-t="games">By game</button></div>
+  <div class="panel" id="view"></div>
+  <div class="panel"><h2>Open a game as a teacher</h2><div class="note">The finale has a shortcut to the final boss for you: <a href="play/f30/index.html?teacher">open The Last Blueprint with the teacher preview link</a>. Your own plays are recorded under whatever player number is set on this device, so use a number no student has, such as 99.</div></div>
+ </div>
+</div>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)}, G=WA_GAMES.list, GI={}; G.forEach(function(g){ GI[g.id]=g; });
+ function gname(id){ var g=GI[id]; return g?(g.kind==="r"?"Review "+g.span+": "+g.title:g.kind==="f"?"Finale: "+g.title:"Blueprint "+g.n+": "+g.title):id; }
+ function gshort(id){ var g=GI[id]; return g?(g.kind==="r"?"R"+g.span:g.kind==="f"?"Finale":""+g.n):id; }
+ $("conn").textContent=WAT.connected?"Connected to a Google Form":"Not connected yet"; $("conn").className="pill "+(WAT.connected?"ok":"no");
+ $("test").onclick=function(){ $("testMsg").textContent=WAT.connected?(WAT.test()?"Test row sent. Check your Sheet in a few seconds.":"The browser could not send the row."):"Add your form link to config.js first."; };
+ /* ---- parse ---- */
+ function csvRows(t){ var rows=[],row=[],cur="",q=false,i,c; for(i=0;i<t.length;i++){ c=t[i]; if(q){ if(c==='"'){ if(t[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; } else if(c==='"')q=true; else if(c===","){ row.push(cur); cur=""; } else if(c==="\n"||c==="\r"){ if(c==="\r"&&t[i+1]==="\n")i++; row.push(cur); rows.push(row); row=[]; cur=""; } else cur+=c; } if(cur||row.length){ row.push(cur); rows.push(row); } return rows; }
+ var D=null;
+ function build(lines){ var st={}, n=0; lines.forEach(function(L,idx){ var p=L.line.split("|"); if(p[0]!=="WA1"||p.length<6||p[1]==="TEST")return; var s=p[1], g=p[2], type=p[3], sec=+p[4]||0, pay=p.slice(5).join("|");
+   var S=st[s]||(st[s]={}), X=S[g]||(S[g]={start:0,done:0,sec:0,score:0,badges:0,items:{},last:L.ts||""}); X.last=L.ts||X.last; X.sec=Math.max(X.sec,sec);
+   if(type==="start")X.start++; else if(type==="done")X.done++; else if(type==="pass"){ var a=pay.split("~"); X.score=Math.max(X.score,+a[1]||0); X.badges=Math.max(X.badges,+a[2]||0); }
+   else if(type==="ans")pay.split(";").forEach(function(it){ var a=it.split("~"); if(a.length<4)return; var k=a[0], r=X.items[k]; if(!r){ r=X.items[k]={f:+a[1],w:0,d:0,seen:0}; n++; } r.w=Math.max(r.w,+a[2]||0); r.d=Math.max(r.d,+a[3]||0); r.seen++; }); });
+  D={st:st,n:n}; $("dash").style.display=Object.keys(st).length?"block":"none"; if(!Object.keys(st).length)alert("No Word Architects rows were found in that file."); else show("grid"); kpis(); }
+ function load(text){ var rows=csvRows(text), lines=[]; rows.forEach(function(r){ var cell=null,i; for(i=0;i<r.length;i++)if(/^WA1\|/.test(r[i])){ cell=r[i]; break; } if(cell)lines.push({ts:r[0],line:cell}); }); $("sample").style.display="none"; build(lines); }
+ function stats(X){ var t=0,f=0,k; for(k in X.items){ t++; f+=X.items[k].f; } return {t:t,f:f,p:t?Math.round(f/t*100):null}; }
+ function kpis(){ var s=Object.keys(D.st), gd=0,t=0,f=0; s.forEach(function(k){ for(var g in D.st[k]){ var X=D.st[k][g]; if(X.done)gd++; var a=stats(X); t+=a.t; f+=a.f; } }); $("kS").textContent=s.length; $("kG").textContent=gd; $("kF").textContent=t?Math.round(f/t*100)+"%":"–"; $("kA").textContent=t; }
+ function meter(p){ return p==null?"–":"<span class='meter'><i class='"+(p<50?"low":p<75?"mid":"")+"' style='width:"+p+"%'></i></span>"+p+"%"; }
+ function nums(){ return Object.keys(D.st).sort(function(a,b){ return (+a||0)-(+b||0); }); }
+ var cur="grid", pickS=null;
+ function show(t){ cur=t; document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.toggle("on",b.dataset.t===t); }); var h="";
+  if(t==="grid"){ h="<h2>Class grid <small>One row for each student, one column for each game. Click a student number for detail.</small></h2><div class='scroll'><table class='gridT'><tr><th></th>"+G.map(function(g){ return "<th class='g' title='"+gname(g.id)+"'>"+gshort(g.id)+"</th>"; }).join("")+"</tr>";
+   nums().forEach(function(s){ h+="<tr><td class='s' data-s='"+s+"'>"+s+"</td>"+G.map(function(g){ var X=D.st[s][g.id]; if(!X)return "<td><span class='c c0'></span></td>"; var a=stats(X); return "<td title='"+gname(g.id)+(a.p!=null?": "+a.p+"% first try":"")+"'><span class='c "+(X.done?"c2"+(a.p!=null&&a.p<60?" low":""):"c1")+"'>"+(a.p!=null?a.p:"")+"</span></td>"; }).join("")+"</tr>"; });
+   h+="</table></div><div class='legend'><span><span class='c c0'></span> not started</span><span><span class='c c1'></span> started, not finished</span><span><span class='c c2'></span> finished</span><span><span class='c c2 low'></span> finished, under 60% first try</span><span>The number in a box is the percent right on the first try.</span></div>"; }
+  else if(t==="items"){ var it={}; nums().forEach(function(s){ for(var g in D.st[s]){ var X=D.st[s][g]; for(var k in X.items){ var key=g+"|"+k, r=it[key]||(it[key]={g:g,k:k,n:0,f:0,w:0,who:[]}); r.n++; r.f+=X.items[k].f; r.w+=X.items[k].w; if(!X.items[k].f)r.who.push(s); } } });
+   var arr=Object.keys(it).map(function(k){ return it[k]; }).filter(function(r){ return r.n>=3; }).sort(function(a,b){ return a.f/a.n-b.f/b.n||b.n-a.n; }).slice(0,60);
+   h="<h2>What the class gets stuck on <small>Hardest first. Only items that 3 or more students have tried.</small></h2><div class='scroll'><table><tr><th>Game</th><th>What was asked</th><th>Right on first try</th><th>Students</th><th>Who missed it</th></tr>"+arr.map(function(r){ return "<tr><td>"+gname(r.g)+"</td><td><b>"+r.k+"</b></td><td>"+meter(Math.round(r.f/r.n*100))+"</td><td>"+r.n+"</td><td>"+r.who.join(", ")+"</td></tr>"; }).join("")+"</table></div>"+(arr.length?"":"<div class='note'>Not enough answers yet.</div>"); }
+  else if(t==="student"){ var ns=nums(); if(!pickS||!D.st[pickS])pickS=ns[0]; var S=D.st[pickS], gs=G.filter(function(g){ return S[g.id]; }), tt=0,ff=0,fin=0; gs.forEach(function(g){ var a=stats(S[g.id]); tt+=a.t; ff+=a.f; if(S[g.id].done)fin++; });
+   h="<h2>One student</h2><div class='row' style='margin-top:10px'><label>Student number <select id='selS'>"+ns.map(function(s){ return "<option"+(s===pickS?" selected":"")+">"+s+"</option>"; }).join("")+"</select></label><span class='pill ok'>"+fin+" games finished</span><span class='pill ok'>"+(tt?Math.round(ff/tt*100):0)+"% right on the first try</span></div><table><tr><th>Game</th><th>Status</th><th>First try</th><th>Best score</th><th>Badges</th><th>Missed on the first try</th></tr>"+
+    gs.map(function(g){ var X=S[g.id], a=stats(X), miss=Object.keys(X.items).filter(function(k){ return !X.items[k].f; }); return "<tr><td>"+gname(g.id)+"</td><td>"+(X.done?"<span class='pill ok'>Finished</span>":"<span class='pill no'>Started</span>")+"</td><td>"+meter(a.p)+"</td><td>"+(X.score||"–")+"</td><td>"+(X.badges||"–")+"</td><td>"+(miss.length?miss.join(" · "):"–")+"</td></tr>"; }).join("")+"</table>"; }
+  else { h="<h2>By game</h2><div class='scroll'><table><tr><th>Game</th><th>Started</th><th>Finished</th><th>Class first try</th><th>Hardest item</th></tr>"+G.map(function(g){ var st=0,fi=0,t2=0,f2=0,it={}; nums().forEach(function(s){ var X=D.st[s][g.id]; if(!X)return; st++; if(X.done)fi++; for(var k in X.items){ t2++; f2+=X.items[k].f; var r=it[k]||(it[k]={n:0,f:0}); r.n++; r.f+=X.items[k].f; } }); if(!st)return ""; var hard=Object.keys(it).sort(function(a,b){ return it[a].f/it[a].n-it[b].f/it[b].n; })[0]; return "<tr><td>"+gname(g.id)+"</td><td>"+st+"</td><td>"+fi+"</td><td>"+meter(t2?Math.round(f2/t2*100):null)+"</td><td>"+(hard&&it[hard].f<it[hard].n?hard+" ("+Math.round(it[hard].f/it[hard].n*100)+"%)":"–")+"</td></tr>"; }).join("")+"</table></div>"; }
+  $("view").innerHTML=h; var sel=$("selS"); if(sel)sel.onchange=function(){ pickS=sel.value; show("student"); };
+  document.querySelectorAll("td.s").forEach(function(td){ td.onclick=function(){ pickS=td.dataset.s; show("student"); }; }); }
+ document.querySelectorAll(".tabs button").forEach(function(b){ b.onclick=function(){ show(b.dataset.t); }; });
+ /* ---- file input ---- */
+ function readFile(f){ var r=new FileReader(); r.onload=function(){ load(String(r.result)); }; r.readAsText(f); }
+ $("file").onchange=function(e){ if(e.target.files[0])readFile(e.target.files[0]); };
+ var dz=$("drop"); ["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("on"); }); }); ["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("on"); }); }); dz.addEventListener("drop",function(e){ var f=e.dataTransfer.files[0]; if(f)readFile(f); });
+ /* ---- sample ---- */
+ $("demo").onclick=function(){ var seed=7, rnd=function(){ seed=(seed*16807)%2147483647; return seed/2147483647; }, lines=[], words={b01:["construct","destruction","infrastructure","struct means…","restructure","reconstruct"],b02:["extract","invincible","contract","vinc means…","tractor","distract"],b03:["mobile","promote","remove","demote","mob means…","motion"],r01:["construct","extract","vinc means…","destruction","retract"],b04:["brevity","proceed","abbreviate","recede","cede means…"],b10:["recognize","terminal","exterminate","cogn means…"],b20:["inscribe","manual","carnivorous","vor means…"],b26:["novice > nov","renovate > re-","vocal > voc","innovation > -ion","nov means… > new"],b29:["inspect > in-","invisible > vis","retrospect > retro-","specify > -ify"]};
+  for(var s=1;s<=26;s++){ var skill=.45+rnd()*.5, reach=3+Math.floor(rnd()*7), gi=0; for(var g in words){ if(gi++>=reach)break; lines.push({ts:"",line:"WA1|"+s+"|"+g+"|start|0|"}); var hardBias={"vinc means…":.35,"infrastructure":.3,"abbreviate":.3,"retrospect > retro-":.3,"carnivorous":.25}; var parts=words[g].map(function(w){ var ok=rnd()<skill-(hardBias[w]||0)?1:0; return w+"~"+ok+"~"+(ok?0:1+Math.floor(rnd()*2))+"~1"; }); lines.push({ts:"",line:"WA1|"+s+"|"+g+"|ans|"+(120+Math.floor(rnd()*200))+"|"+parts.join(";")}); lines.push({ts:"",line:"WA1|"+s+"|"+g+"|pass|200|"+g+"~"+Math.floor(40+rnd()*80)+"~"+Math.floor(2+rnd()*6)}); if(rnd()<.85)lines.push({ts:"",line:"WA1|"+s+"|"+g+"|done|260|"}); } }
+  build(lines); $("sample").style.display="block"; };
+})();
+</script></body></html>

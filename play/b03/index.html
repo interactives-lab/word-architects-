@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metro Dash mob mot mov game</title>
+<meta name="claude:search" content="Metro Dash is a word-parts game for Grade 7 and 8 students about the base mob, mot or mov, which means move. Players answer ticket cards about prefixes, bases and suffixes to ride a train along a 30-station transit line, land on prefix stations, race a rival train to the Terminal, earn nine badges and finish with a Rail Pass. A clean transit-map look with a bold coloured line. A morphology and vocabulary practice game.">
+<link href="../../fonts/fonts.css" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../wa.js"></script>
+<style>
+:root{--coal:#20242B;--line:#E4462F;--line2:#B7321F;--yel:#FFC629;--blue:#1D4A82;--org:#F26B3A;--ink:#1B2430;--paper:#F1F3F5;--mute:#5B6675;--good:#1d7a45;--bad:#b3261e;color-scheme:light;
+ --display:Anton,Impact,sans-serif;--body:Poppins,Arial,sans-serif} /* layout: transit map across the top, ticket desk below */
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--paper)}
+button{font-family:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.an{font-family:var(--display);font-weight:400;letter-spacing:.6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.bar{background:var(--coal);color:#fff;padding:12px clamp(14px,3vw,36px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.kick{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--yel)}.bar h1{font-size:36px;line-height:1}
+.bar h1 i{font-style:normal;display:inline-block;background:var(--line);border-radius:50%;width:.8em;height:.8em;margin-right:.18em;border:.14em solid #fff;vertical-align:-.04em}
+.stats{display:flex;gap:18px;font-size:12px;font-weight:600;align-items:center}.stats b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margin-right:6px;color:var(--yel)}.stats .rv b{color:#c3c9d1}
+.mapwrap{background:#fff;border-bottom:1px solid #dfe3e8;padding:8px clamp(8px,2vw,28px) 4px}
+svg.map{width:100%;height:auto;display:block;max-width:1100px;margin:0 auto}
+.shelfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:2px 6px 8px}.shelf{display:flex;gap:5px}
+.medal{width:26px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eceff2;color:#b5bcc6;border:2px dashed #c3c9d1;flex:none}
+.medal svg{width:62%;height:62%;fill:currentColor}
+.medal.got{background:radial-gradient(circle at 35% 30%,#FFE58A,#FFC629 60%,#E0A400);color:#12335E;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.medal.fresh{animation:spin 1s}@keyframes spin{0%{transform:scale(.2) rotate(-200deg)}70%{transform:scale(1.35)}100%{transform:none}}
+.shelfcap{font-size:11.5px;font-weight:600;color:var(--mute)}.shelfcap b{color:var(--line2)}
+.main{padding:18px clamp(14px,3vw,36px);display:flex;flex-direction:column;gap:16px;max-width:900px;margin:0 auto}
+.panel{background:#fff;border:1px solid #dfe3e8;border-radius:16px;box-shadow:0 4px 14px rgba(32,36,43,.1);padding:22px}
+@media (max-width:600px){.bar h1{font-size:28px}}
+</style>
+<canvas id="confetti"></canvas><div id="toasts" aria-live="polite"></div>
+<header class="bar"><div><div class="kick">WORD ARCHITECTS · BLUEPRINT 03</div><h1 class="an"><i></i>METRO DASH</h1></div>
+ <div class="stats"><span><b id="sMe">0</b>your station</span><span class="rv"><b id="sRv">0</b>rival train</span><span><b id="sLeft" style="color:#fff">24</b>tickets left</span></div></header>
+<div class="mapwrap"><svg class="map" id="map" viewBox="0 0 960 300" role="img" aria-label="Transit line with 30 stations"></svg>
+ <div class="shelfrow"><div class="shelf" id="shelf"></div><div class="shelfcap" id="shelfcap"></div></div></div>
+<main class="main" id="main"></main>
+<style>
+.tile{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-weight:700;padding:0 14px;height:42px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.18);border:none;white-space:nowrap}
+.tp{background:#FFC629;color:var(--ink)}.tb{background:#1D4A82;color:#fff}.ts{background:#F26B3A;color:#fff}
+.lead{font-size:15px;line-height:1.55;color:#3b4654;max-width:62ch}.h{font-size:30px;color:var(--coal);line-height:1.1;text-wrap:balance}
+.btn{background:var(--coal);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 0 #000}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.btn.y{background:var(--yel);color:var(--ink);box-shadow:0 4px 0 #c99700}.btn.ghost{background:#fff;color:var(--coal);border:2px solid var(--coal);box-shadow:none}
+.tix{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media (max-width:620px){.tix{grid-template-columns:1fr}}
+.tk{text-align:left;border:none;background:#fff;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(32,36,43,.16);display:flex;min-height:150px;transition:transform .15s;overflow:hidden;color:var(--ink)}
+.tk:hover:not(:disabled){transform:translateY(-4px)}.tk:disabled{opacity:.4;cursor:default}
+.tk .stub{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--display);border-right:3px dashed #fff}.tk .stub b{font-weight:400;font-size:38px;line-height:1}.tk .stub span{font-size:9px;letter-spacing:1px}
+.tk .bd{padding:12px 14px;display:flex;flex-direction:column;gap:4px}.tk .bd b{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:1px}.tk p{font-size:13px;line-height:1.35}.tk small{margin-top:auto;font-weight:600;color:var(--mute);font-size:12px}
+.tF .stub{background:#2f8f55}.tM .stub{background:#1D4A82}.tS .stub{background:var(--line)}
+.q{font-size:19px;font-weight:500;line-height:1.45}.q b{color:var(--blue)}
+.focus{font-family:var(--display);font-size:34px;color:var(--blue);letter-spacing:1px;margin:10px 0 2px;word-break:break-word}
+.quote{background:#F1F3F5;border-radius:12px;padding:12px 16px;font-size:18px;line-height:1.45;margin-bottom:12px}
+.opts{display:grid;gap:10px;margin-top:16px}.opt{text-align:left;background:#fff;border:2px solid #cfd5dc;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:500;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--coal);background:#f6f7f9}.opt.ok{border-color:var(--good);background:#e5f5ec}.opt.no{border-color:var(--bad);background:#fdecea}.opt:disabled{cursor:default}.opt.gone{opacity:.3}
+.tray,.slot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.slot{min-height:62px;border:2px dashed #aab3bf;border-radius:12px;padding:8px 10px;margin:14px 0 10px;background:#fafbfc}
+.slot:empty::before{content:"Tap the tiles below in the right order";color:#8a94a2;font-size:14px}
+.tray .tile{cursor:pointer}.tray .tile:disabled{opacity:.25;box-shadow:none;cursor:default}
+.word{border:2px solid #cfd5dc;border-radius:10px;padding:8px 14px;background:#fff;font-weight:600;font-size:16px}
+input.type{font-family:inherit;font-size:22px;font-weight:600;color:#1F4FBF;border:none;border-bottom:3px solid var(--coal);padding:6px 4px;width:min(100%,360px);background:transparent;margin-top:14px}input.type:focus{outline:none;border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.fb{border-radius:14px;padding:14px 18px;margin-top:16px;font-size:15.5px;line-height:1.5}.fb.ok{background:#e5f5ec;border:2px solid var(--good)}.fb.no{background:#fdecea;border:2px solid var(--bad)}.fb .big{font-family:var(--display);font-size:22px;letter-spacing:.6px;display:block}
+.fb .st{display:block;margin-top:6px;background:rgba(255,255,255,.7);border-radius:8px;padding:6px 10px}
+.hint{background:#FFF4CC;border-radius:12px;padding:10px 14px;font-size:14.5px;margin-top:12px;line-height:1.45}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}.meta span{font-size:13px;font-weight:600;color:var(--mute)}
+.pill{font-family:var(--display);letter-spacing:1.2px;border-radius:12px;padding:2px 12px;font-size:14px;color:#fff}.pill.F{background:#2f8f55}.pill.M{background:#1D4A82}.pill.S{background:var(--line)}.meta .pill{color:#fff}
+.steps{display:grid;gap:8px;margin:14px 0 14px}.steps div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}.steps b.n{font-family:var(--display);font-weight:400;font-size:26px;color:var(--line);line-height:1;width:22px;flex:none}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.legend div{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.3}.legend .tile{height:32px;font-size:15px;min-width:64px}
+.rev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cred{font-size:11px;color:#8a94a2}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:30;max-width:min(340px,90vw)}
+.toast{background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(32,36,43,.35);padding:12px 16px;display:flex;gap:12px;align-items:center;animation:slide .45s}
+.toast .medal{width:52px}.toast b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--coal);display:block;letter-spacing:.5px}.toast span{font-size:13px;line-height:1.3}.toast small{font-size:10.5px;font-weight:700;letter-spacing:2px;color:var(--line)}
+@keyframes slide{from{transform:translateX(120%)}to{transform:none}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:25}
+.pass{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(32,36,43,.25);position:relative;overflow:hidden;display:flex}
+.pass .side{width:84px;flex:none;background:var(--line);color:#fff;display:flex;align-items:center;justify-content:center;border-right:4px dashed #fff}.pass .side span{font-family:var(--display);font-size:26px;letter-spacing:4px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.pass .in{padding:22px;flex:1;min-width:0;background-size:cover;background-position:center}
+.pass h2{font-size:36px;line-height:1.05;color:var(--line2);text-wrap:balance}.pass .nm{font-family:var(--body);font-size:20px;font-weight:600;color:var(--ink);background:transparent;border:none;border-bottom:2px solid var(--coal);padding:4px 2px;width:min(100%,320px);margin-top:10px}.pass .nm:focus{outline:none;border-color:var(--line)}
+.pass .st{display:flex;gap:22px;flex-wrap:wrap;margin:16px 0}.pass .st b{font-family:var(--display);font-weight:400;font-size:34px;color:var(--coal);display:block;line-height:1}.pass .st span{font-size:12px;font-weight:600;color:var(--mute)}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:620px){.bgrid{grid-template-columns:1fr 1fr}.pass .side{display:none}}
+.bcard{display:flex;gap:10px;align-items:center;background:#F1F3F5;border-radius:12px;padding:8px 10px}.bcard .medal{width:44px}.bcard b{font-size:13px;display:block}.bcard span{font-size:11px;line-height:1.25;color:var(--mute);display:block}.bcard.locked{opacity:.55}
+</style>
+<script>
+const TRAIN="";
+const T={com:"p",im:"p",pro:"p",re:"p","in":"p",con:"p",ex:"p",mob:"b",mot:"b",mov:"b",mote:"b",vinc:"b",tract:"b",able:"s",ile:"s",ion:"s",ility:"s",ible:"s"};
+const MEAN={com:"with, together",im:"not; or in, into",pro:"forward",re:"back, again",mob:"move",mot:"move",mov:"move",able:"able to be",ile:"having to do with",ion:"the act of doing it",ility:"the state of being"};
+const N=30, SP={4:"pro",13:"pro",22:"pro",8:"re",17:"re",26:"re",11:"com",20:"com",6:"im",15:"im",24:"im"};
+const CARDS=[
+{l:"F",t:"mc",q:"What does the base <b>mob</b>, <b>mot</b> or <b>mov</b> mean?",o:["move","build","pull","conquer"],a:0,why:"mob, mot and mov all mean move.",rev:"mob / mot / mov"},
+{l:"F",t:"mc",q:"What does the prefix <b>pro-</b> mean?",o:["forward","back or again","not","with or together"],a:0,why:"pro- means forward. Promote = move forward.",rev:"pro-"},
+{l:"F",t:"mc",q:"What does the prefix <b>com-</b> mean?",o:["with or together","forward","not","out or away"],a:0,why:"com- means with or together. Commotion = lots of moving together.",rev:"com-"},
+{l:"F",t:"mc",q:"What does the prefix <b>im-</b> mean in the word <b>immobile</b>?",o:["not","in or into","again","forward"],a:0,why:"Here im- means not. Immobile = not moving.",rev:"im- (not)"},
+{l:"F",t:"mc",q:"What does the suffix <b>-able</b> mean?",o:["able to be","the act of","the state of being","a thing that"],a:0,why:"-able means able to be. Movable = able to be moved.",rev:"-able"},
+{l:"F",t:"mc",q:"What does the suffix <b>-ility</b> mean?",o:["the state of being","able to be","a person who","full of"],a:0,why:"-ility means the state of being. Mobility = the state of being able to move.",rev:"-ility"},
+{l:"F",t:"mc",q:"<b>Throwback!</b> What does the base <b>tract</b> mean?",o:["pull or draw","move","build","conquer"],a:0,why:"From Blueprint 02: tract means pull. A tractor pulls.",rev:"tract (Blueprint 02)"},
+{l:"F",t:"mc",q:"What idea do all three words share?",f:"mobile · motion · movable",o:["They are all about moving","They are all about building","They are all about pulling","They are all about winning"],a:0,why:"mob, mot and mov are three spellings of one base that means move.",rev:"mob / mot / mov"},
+{l:"M",t:"build",q:"Split this word into its parts. Build it as a word sum.",f:"immobile",a:["im","mob","ile"],tray:["mob","ile","im","pro","ion","mov"],why:"im + mob + ile: not + move + having to do with.",rev:"immobile"},
+{l:"M",t:"build",q:"Split this word into its parts. Build it as a word sum.",f:"promotion",a:["pro","mot","ion"],tray:["ion","mot","re","pro","able","com"],why:"pro + mot + ion: forward + move + the act of.",rev:"promotion"},
+{l:"M",t:"type",q:"Build the word. Type it with correct spelling.",f:"re + mov + able",a:"removable",why:"removable: able to be taken off or away.",rev:"removable"},
+{l:"M",t:"type",q:"Which word means <b>“not able to be moved”</b>? Type it.",a:"immovable",why:"im + mov + able. im- means not.",rev:"immovable"},
+{l:"M",t:"build",q:"Build a word that means <b>“the ability to move.”</b>",a:["mob","ility"],tray:["ile","mob","ility","im","ion","pro"],why:"mob + ility = mobility.",rev:"mobility"},
+{l:"M",t:"type",q:"This spelling is wrong. Type the word correctly.",f:"imobile",a:"immobile",why:"im + mob: one m from the prefix and one from the base.",rev:"immobile (spelling)"},
+{l:"M",t:"type",q:"This spelling is wrong. Type the word correctly.",f:"comotion",a:"commotion",why:"com + mot: one m from the prefix and one from the base.",rev:"commotion (spelling)"},
+{l:"M",t:"build",q:"<b>Throwback!</b> Split this word into its parts.",f:"invincible",a:["in","vinc","ible"],tray:["vinc","ible","in","im","mob","ion"],why:"From Blueprint 02: in + vinc + ible.",rev:"invincible (Blueprint 02)"},
+{l:"S",t:"mc",s:"A small <b>motor</b> makes the fan blades spin.",h:"-or means a thing that.",q:"What is a motor, part by part?",o:["a thing that makes something move","a thing that pulls","a thing that builds","a thing that stops"],a:0,why:"mot + or: a thing that makes something move.",rev:"motor"},
+{l:"S",t:"mc",s:"Use the <b>remote</b> to change the channel from across the room.",h:"re- means back or away.",q:"Why is it called a remote?",o:["It works from far away","It is very small","It needs batteries","It makes pictures move"],a:0,why:"re + mote: moved back. Something remote is far away.",rev:"remote"},
+{l:"S",t:"mc",s:"The first <b>movies</b> amazed people.",h:"Movie is short for “moving picture.”",q:"What is a movie, by its name?",o:["pictures that move","a loud sound","a kind of camera","a large screen"],a:0,why:"mov: a movie is a moving picture.",rev:"movie"},
+{l:"S",t:"mc",s:"The coach's speech will <b>motivate</b> the team.",h:"mot means move. What gets a team going?",q:"What does motivate mean?",o:["give someone a reason to act","make someone tired","teach someone a rule","tell someone to stop"],a:0,why:"mot: to motivate is to move someone to act.",rev:"motivate"},
+{l:"S",t:"mc",s:"A <b>locomotive</b> pulled forty cars.",h:"loco means place.",q:"What does a locomotive do?",o:["It moves from place to place and pulls a train","It stays in one place","It builds the tracks","It carries only people"],a:0,why:"loco + mot + ive: moving from place to place.",rev:"locomotive"},
+{l:"S",t:"mc",s:"The <b>motion</b> sensor turned on the lights when we walked in.",h:"-ion means the act of.",q:"What does motion mean?",o:["movement","light","sound","heat"],a:0,why:"mot + ion: the act of moving.",rev:"motion"},
+{l:"S",t:"mc",s:"The store is having a big _______ to sell more winter boots.",h:"pro- means forward. The store wants to push sales forward.",q:"Which word fits?",o:["promotion","commotion","mobility","immobility"],a:0,why:"pro + mot + ion: it pushes sales forward.",rev:"promotion"},
+{l:"S",t:"mc",s:"After his <b>demotion</b>, the captain became a regular player.",h:"de- means down.",q:"What is a demotion?",o:["being moved down to a lower level","being moved up to a higher level","being asked to leave","being given a prize"],a:0,why:"de + mot + ion: the act of moving down.",rev:"demotion"}];
+const LV={F:{n:"LOCAL",f:1,d:"What does a word part mean?"},M:{n:"EXPRESS",f:2,d:"Build, split or spell a word."},S:{n:"BULLET",f:3,d:"Crack a new word in a sentence."}};
+const ICON={go:'<path d="M5 4l14 8-14 8z"/>',half:'<path d="M12 3a9 9 0 1 0 0 18z"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>',term:'<path d="M6 3v18h2v-7h10l-3-4 3-4H8V3z"/>',win:'<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>',pf:'<circle cx="12" cy="12" r="5"/>',pm:'<circle cx="7.5" cy="12" r="4"/><circle cx="16.5" cy="12" r="4"/>',ps:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',streak:'<path d="M13 2 6 13h5l-1 9 8-12h-5z"/>',back:'<path d="M12 5a7 7 0 1 1-6.6 4.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 4l3 6 5-3z"/>'};
+const BADGES=[["go","All Aboard","Leave the START station"],["half","Halfway","Reach station 15"],["term","Terminal","Reach the Terminal"],["win","First In","Reach the Terminal before the rival"],["pf","Local Legend","Clear all 8 Local tickets"],["pm","Express Expert","Clear all 8 Express tickets"],["ps","Bullet Boss","Clear all 8 Bullet tickets"],["streak","Hot Streak","Get 5 tickets correct in a row"],["back","Comeback","Get a ticket right after missing it"]];
+const RANKS=[[8,"STATION MASTER"],[6,"CHIEF ENGINEER"],[3,"CONDUCTOR"],[0,"PASSENGER"]];
+const rankOf=n=>RANKS.find(r=>n>=r[0])[1];
+const $=id=>document.getElementById(id), main=$("main");
+let S={view:"start",pos:0,rival:0,bonus:0,arrived:false,won:false,piles:null,cur:null,first:0,missed:[],tries:{},hint:false,badges:[],streak:0,comeback:false};
+const medal=(k,got,fresh)=>`<div class="medal${got?" got":""}${fresh?" fresh":""}" title="${BADGES.find(b=>b[0]===k)[1]}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></div>`;
+function drawShelf(fresh=[]){ const got=S.badges; $("shelf").innerHTML=BADGES.map(b=>medal(b[0],got.includes(b[0]),fresh.includes(b[0]))).join(""); $("shelfcap").innerHTML=`Badges: <b>${got.length} of 9</b> · Rank: <b>${rankOf(got.length)}</b>`; }
+function toast(k){ const b=BADGES.find(x=>x[0]===k); const d=document.createElement("div"); d.className="toast"; d.innerHTML=medal(k,true,true)+`<div><small>BADGE EARNED</small><b>${b[1]}</b><span>${b[2]}</span></div>`; $("toasts").appendChild(d); setTimeout(()=>d.remove(),4200); }
+function confetti(n=110){ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return; const c=$("confetti"),x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight; const cols=["#FFC629","#F26B3A","#2A62A8","#ffffff","#12335E"]; const P=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,c:cols[Math.floor(Math.random()*5)]})); let t=0;
+ (function f(){ x.clearRect(0,0,c.width,c.height); P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore();}); if(++t<170)requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(); }
+
+const left=()=>S.piles?S.piles.F.length+S.piles.M.length+S.piles.S.length:24;
+function award(){ const fresh=[]; const give=k=>{if(!S.badges.includes(k)){S.badges.push(k);fresh.push(k);}};
+ if(S.pos>=1)give("go"); if(S.pos>=15)give("half"); if(S.arrived)give("term"); if(S.won)give("win");
+ if(!S.piles.F.length)give("pf"); if(!S.piles.M.length)give("pm"); if(!S.piles.S.length)give("ps"); if(S.streak>=5)give("streak"); if(S.comeback)give("back");
+ fresh.slice(0,2).forEach((k,i)=>setTimeout(()=>toast(k),i*500)); if(fresh.length)drawShelf(fresh); }
+function passport(){ try{ const p=JSON.parse(localStorage.getItem("wa-passport")||"{}"); const o=p.b03||{}; p.b03={game:"Metro Dash",badges:Math.max(S.badges.length,o.badges||0),score:Math.max(S.pos+S.bonus,o.score||0),unit:"stations"}; localStorage.setItem("wa-passport",JSON.stringify(p)); }catch(e){} }
+function best(){ try{ return (JSON.parse(localStorage.getItem("wa-passport")||"{}")).b03||null; }catch(e){return null;} }
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=()=>{try{window.claude?.hot?.snapshot(()=>S)}catch(e){}};
+const XY=i=>i<=10?[50+i*86,56]:i<=20?[910-(i-11)*86,150]:[136+(i-21)*86,244];
+function drawMap(){ const pts=[]; for(let i=0;i<=N;i++)pts.push(XY(i));
+ const d=`M50 56 H910 C960 56 960 150 910 150 H136 C86 150 86 244 136 244 H910`;
+ const colors={pro:"#FFC629",re:"#FFC629",com:"#FFC629",im:"#FFC629"};
+ let h=`<path d="${d}" fill="none" stroke="#B7321F" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#E4462F" stroke-width="10" stroke-linecap="round"/>`;
+ pts.forEach(([x,y],i)=>{ const sp=SP[i]; const end=i===0||i===N;
+  if(sp) h+=`<rect x="${x-21}" y="${y-13}" width="42" height="26" rx="7" fill="#FFC629" stroke="#20242B" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Poppins,Arial" font-weight="700" font-size="13" fill="#20242B">${sp}-</text>`;
+  else h+=`<circle cx="${x}" cy="${y}" r="${end?14:9}" fill="#fff" stroke="#20242B" stroke-width="${end?4:3}"/>`;
+  h+=`<text x="${x}" y="${y+(i>10&&i<=20?-20:32)}" text-anchor="middle" font-family="Poppins,Arial" font-weight="${end?700:600}" font-size="${end?12:10}" fill="${end?"#20242B":"#8a94a2"}">${i===0?"START":i===N?"TERMINAL":i}</text>`; });
+ const tr=(pos,fill,txt,dy,tc)=>{ const [x,y]=XY(Math.min(pos,N)); return `<g style="transition:transform .7s cubic-bezier(.3,1.4,.5,1)" transform="translate(${x},${y+dy})"><circle r="15" fill="${fill}" stroke="#fff" stroke-width="3"/><text y="4" text-anchor="middle" font-family="Anton,Impact" font-size="10" fill="${tc}">${txt}</text></g>`; };
+ h+=tr(S.rival,"#7d8794","RIVAL",-24,"#fff")+tr(S.pos,"#12335E","YOU",-2,"#FFC629");
+ $("map").innerHTML=h; $("sMe").textContent=Math.min(S.pos,N); $("sRv").textContent=Math.min(S.rival,N); $("sLeft").textContent=left()+(S.view==="card"&&!S.answered?1:0); }
+function start(){ const b=best(); main.innerHTML=`<div class="panel"><div class="kick" style="color:var(--line)">A WORD-PARTS GAME</div><h2 class="an h" style="margin:6px 0 10px">Ride the line to the Terminal</h2>
+ <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="tile tb">mob</span><span class="tile tb">mot</span><span class="tile tb">mov</span><span style="font-size:20px;font-weight:700">= move</span></div>
+ <div class="steps"><div><b class="n">1</b><span>Pick a ticket. Harder tickets take you further.</span></div><div><b class="n">2</b><span>Answer it. Correct? Your train rides 1, 2 or 3 stations.</span></div><div><b class="n">3</b><span>Not yet? Read why. Your train stays put, and the ticket comes back later.</span></div><div><b class="n">4</b><span>The grey <b>rival train</b> rides 1 station every turn, and 2 when you miss. Reach the Terminal first!</span></div><div><b class="n">5</b><span>Yellow stations are <b>prefix stations</b>. They do what the prefix means:</span></div></div>
+ <div class="legend"><div><span class="tile tp">pro-</span>forward: ride 1 more station</div><div><span class="tile tp">re-</span>back: go back 1 station</div><div><span class="tile tp">com-</span>together: the train behind catches up</div><div><span class="tile tp">im-</span>not moving: nothing happens</div></div>
+ ${b?`<p class="lead" style="margin-bottom:14px"><b>Your best on this device:</b> ${b.score} stations and ${b.badges} badges. Can you beat it?</p>`:""}
+ <button class="btn y" id="go">All aboard</button></div><p class="cred">Playing as a team? Share one screen and take turns.${TRAIN?" Photo: Wikimedia Commons.":""}</p>`;
+ $("go").onclick=()=>{S={view:"pick",pos:0,rival:0,bonus:0,arrived:false,won:false,piles:{F:shuffle([0,1,2,3,4,5,6,7]),M:shuffle([8,9,10,11,12,13,14,15]),S:shuffle([16,17,18,19,20,21,22,23])},cur:null,first:0,missed:[],tries:{},hint:false,badges:[],streak:0,comeback:false};render();}; }
+function pick(){ if(!left()){S.view="end";return render();}
+ main.innerHTML=`<div><div class="kick" style="color:var(--line)">YOUR TURN</div><h2 class="an h" style="margin:6px 0 4px">Pick your ticket</h2><p class="lead">${S.arrived?`You reached the Terminal! Keep going: every station now counts as a <b>bonus station</b> (${S.bonus} so far).`:`You are at station ${S.pos}. The Terminal is station ${N}.`} Clear all 24 tickets to finish.</p></div>
+ <div class="tix">${["F","M","S"].map(k=>`<button class="tk t${k}" data-k="${k}" ${S.piles[k].length?"":"disabled"}><span class="stub"><b>${LV[k].f}</b><span>${LV[k].f>1?"STATIONS":"STATION"}</span></span><span class="bd"><b>${LV[k].n}</b><p>${LV[k].d}</p><small>${S.piles[k].length?S.piles[k].length+" tickets left":"All done!"}</small></span></button>`).join("")}</div>`;
+ main.querySelectorAll(".tk").forEach(b=>b.onclick=()=>{const k=b.dataset.k; S.cur=S.piles[k].shift(); S.view="card"; S.hint=false; S.answered=false; render();}); }
+function worth(){ const c=CARDS[S.cur]; return Math.max(1,LV[c.l].f-(S.tries[S.cur]?1:0)-(S.hint?1:0)); }
+function card(){ const c=CARDS[S.cur], L=LV[c.l]; let body=""; const wtxt=()=>`This ticket is good for ${worth()} ${worth()>1?"stations":"station"}`;
+ if(c.s) body+=`<div class="quote">“${c.s}”</div>`;
+ body+=`<div class="q">${c.q}</div>`+(c.f?`<div class="focus">${c.f}</div>`:"");
+ if(c.t==="mc"){ const order=shuffle(c.o.map((_,i)=>i)); body+=`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${c.o[i]}</button>`).join("")}</div>`; }
+ if(c.t==="build"){ body+=`<div class="slot" id="slot"></div><div class="tray" id="tray">${c.tray.map(w=>`<button class="tile t${T[w]}" data-w="${w}">${w}</button>`).join("")}</div><div class="row"><button class="btn" id="check">Check</button><button class="btn ghost" id="clear">Clear</button></div>`; }
+ if(c.t==="type"){ body+=`<input class="type" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word" aria-label="Type the word"><div class="row"><button class="btn" id="check">Check</button></div>`; }
+ main.innerHTML=`<div class="panel"><div class="meta"><span class="pill ${c.l}">${L.n} TICKET</span><span id="w">${wtxt()}</span></div>${body}<div id="hint"></div><div class="row" id="hrow"><button class="btn ghost" id="hb">Ask the conductor (hint)</button></div><div id="fb"></div></div>`;
+ const hb=$("hb"); hb.onclick=()=>{ S.hint=true; hb.disabled=true; hb.style.opacity=.4; $("w").textContent=wtxt();
+   let h=c.h&&c.l==="S"?c.h:c.t==="mc"?"Two wrong answers are crossed out.":"Remember: "+Object.entries(MEAN).filter(([k])=>(Array.isArray(c.a)?c.a.includes(k):String(c.a).includes(k))).slice(0,4).map(([k,v])=>`<b>${k}</b> = ${v}`).join(" · ");
+   if(c.t==="mc"&&c.l==="F"){ let n=0; main.querySelectorAll(".opt").forEach(o=>{ if(+o.dataset.i!==c.a&&n<2){o.classList.add("gone");o.disabled=true;n++;} }); }
+   $("hint").innerHTML=`<div class="hint"><b>Hint:</b> ${h}</div>`; save(); };
+ const finish=(ok,shown)=>{ S.answered=true; try{WAT.ans(String(WAT.key(c)).replace(/<[^>]*>/g,"").slice(0,58)+" ["+(c.o&&typeof c.a==="number"?c.o[c.a]:Array.isArray(c.a)?c.a.join(" + "):c.a)+"]",!!ok)}catch(e_){} $("hrow").remove(); let msg, note="";
+   if(ok){ const f=worth(); if(!S.tries[S.cur]&&!S.hint) S.first++; S.streak++; if(S.tries[S.cur]) S.comeback=true;
+     if(S.arrived){ S.bonus+=f; note=`<span class="st">+${f} bonus ${f>1?"stations":"station"}.</span>`; }
+     else { S.pos+=f; const sp=SP[S.pos];
+       if(S.pos>=N){ S.pos=N; S.arrived=true; S.won=S.rival<N; note=`<span class="st"><b>You reached the Terminal${S.won?" before the rival train":""}!</b></span>`; confetti(160); }
+       else if(sp==="pro"){ S.pos+=1; note=`<span class="st"><b>pro- station:</b> forward! You ride 1 more station.</span>`; }
+       else if(sp==="re"){ S.pos-=1; note=`<span class="st"><b>re- station:</b> back! You go back 1 station.</span>`; }
+       else if(sp==="com"){ if(S.rival<S.pos){ S.rival=S.pos; note=`<span class="st"><b>com- station:</b> together! The rival train catches up to you.</span>`; } else if(S.rival>S.pos){ S.pos=Math.min(S.rival,N-1); note=`<span class="st"><b>com- station:</b> together! You catch up to the rival train.</span>`; } else note=`<span class="st"><b>com- station:</b> together! You are already side by side.</span>`; }
+       else if(sp==="im"){ note=`<span class="st"><b>im- station:</b> not moving. Nothing happens.</span>`; } }
+     S.rival=Math.min(N,S.rival+1);
+     msg=`<div class="fb ok"><span class="big">Correct! You ride ${f} ${f>1?"stations":"station"}.</span><b>Because:</b> ${c.why}${note}</div>`; }
+   else { S.streak=0; S.tries[S.cur]=(S.tries[S.cur]||0)+1; if(!S.missed.includes(c.rev)) S.missed.push(c.rev); S.piles[c.l].push(S.cur); S.rival=Math.min(N,S.rival+2);
+     msg=`<div class="fb no"><span class="big">Not yet. Your train stays at the station.</span><b>The answer:</b> ${shown}<br><b>Because:</b> ${c.why}<br>The rival train rides 2 stations. This ticket goes to the bottom of its pile.</div>`; }
+   $("fb").innerHTML=msg+`<div class="row"><button class="btn y" id="next">Next ticket</button></div>`; drawMap(); award();
+   $("next").onclick=()=>{ S.view="pick"; render(); }; $("next").focus(); save(); };
+ if(c.t==="mc") main.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{ const i=+o.dataset.i; main.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(+x.dataset.i===c.a)x.classList.add("ok");}); if(i!==c.a)o.classList.add("no"); finish(i===c.a,c.o[c.a]); });
+ if(c.t==="build"){ const slot=$("slot"); let seq=[];
+   const redraw=()=>{ slot.innerHTML=seq.map((w,i)=>`<span class="tile t${T[w]}">${w}</span>`+(i<seq.length-1?'<b style="color:var(--mute);font-size:20px">+</b>':"")).join(""); $("tray").querySelectorAll("button").forEach(b=>b.disabled=seq.includes(b.dataset.w)); };
+   $("tray").querySelectorAll("button").forEach(b=>b.onclick=()=>{seq.push(b.dataset.w);redraw();}); $("clear").onclick=()=>{seq=[];redraw();};
+   $("check").onclick=()=>{ if(!seq.length)return; $("check").disabled=$("clear").disabled=true; $("tray").querySelectorAll("button").forEach(b=>b.disabled=true); finish(seq.join("|")===c.a.join("|"),c.a.join(" + ")); }; }
+ if(c.t==="type"){ const inp=$("ans"); inp.focus(); const go=()=>{ const v=inp.value.trim().toLowerCase(); if(!v)return; inp.disabled=true; $("check").disabled=true; finish(v===c.a,c.a); }; $("check").onclick=go; inp.onkeydown=e=>{if(e.key==="Enter")go();}; } }
+function end(){ try{WAT.done()}catch(e_){} passport(); const n=S.badges.length, rank=rankOf(n); const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+ main.innerHTML=`<div class="pass"><div class="side"><span>RAIL PASS</span></div><div class="in"><div class="kick" style="color:var(--line)">END OF THE LINE · OFFICIAL WORD ARCHITECT</div><h2 class="an" style="margin:8px 0 4px">${rank}</h2>
+ <input class="nm" id="nm" maxlength="30" autocomplete="off" placeholder="Type your name here" aria-label="Your name for the pass"><div style="font-size:12px;margin-top:6px;color:var(--mute)">Blueprint 03 · mob, mot, mov = move · ${today}</div>
+ <div class="st"><div><b>${S.pos+S.bonus}</b><span>stations travelled</span></div><div><b>${S.arrived?(S.won?"1st":"2nd"):"—"}</b><span>${S.arrived?"to reach the Terminal":"Terminal not reached yet"}</span></div><div><b>${n} of 9</b><span>badges earned</span></div><div><b>${S.first}</b><span>correct first try, no hint</span></div></div>
+ <div class="bgrid">${BADGES.map(b=>`<div class="bcard${S.badges.includes(b[0])?"":" locked"}">${medal(b[0],S.badges.includes(b[0]))}<div><b>${b[1]}</b><span>${b[2]}</span></div></div>`).join("")}</div></div></div>
+ <div class="panel">${S.missed.length?`<b style="font-size:14px">Review these before next time:</b><div class="rev">${S.missed.map(m=>`<span class="word">${m}</span>`).join("")}</div>`:`<p class="lead"><b>No misses.</b> You can explain every part of a mob, mot or mov word.</p>`}
+ <p class="lead" style="margin-top:12px">${n<9?`<b>${9-n} ${9-n>1?"badges":"badge"} still locked.</b> Play again to earn ${9-n>1?"them":"it"} and raise your rank.`:"<b>All 9 badges.</b> You are the Station Master."} Type your name on the pass and show this screen to your teacher.</p>
+ <div class="row"><button class="btn y" id="again">Play again</button></div></div>`; $("again").onclick=()=>{S.view="start";S.pos=0;S.rival=0;S.bonus=0;S.arrived=false;S.badges=[];S.piles=null;S.celebrated=false;render();}; if(!S.celebrated){S.celebrated=true;confetti(220);} }
+function render(){ ({start,pick,card,end})[S.view](); drawMap(); drawShelf(); save(); }
+function boot(d){ if(d&&d.view&&d.piles){ S=Object.assign(S,d); if(S.view==="card"&&S.answered)S.view="pick"; } render(); }
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script></body></html>

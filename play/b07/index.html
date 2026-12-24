@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Dive aqua, mar and pug game</title>
+<meta name="claude:search" content="Deep Dive is a word-parts game for Grade 7 and 8 students about the bases aqu and aqua, which mean water, mar, which means sea, and pug and pugn, which mean fight. Players answer cards about prefixes, bases and suffixes. Before each answer they say how sure they are, from 1 to 3. A correct answer adds that number and a wrong answer takes it away, so a yellow submarine dives through the sunlight, twilight and midnight zones toward the sea floor, with nine badges and a Dive Log at the end. A morphology and vocabulary practice game.">
+<link href="../../fonts/fonts.css" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../wa.js"></script>
+<style>
+:root{--coal:#0B2239;--line:#1479B8;--line2:#0E4F7D;--yel:#FFC629;--blue:#1D4A82;--org:#F26B3A;--ink:#1B2430;--paper:#EEF0F2;--mute:#5B6675;--good:#1d7a45;--bad:#b3261e;color-scheme:light;
+ --display:Anton,Impact,sans-serif;--body:Poppins,Arial,sans-serif} /* layout: road with at-risk cards and bank across the top, card desk below */
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--paper)}
+button{font-family:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.an{font-family:var(--display);font-weight:400;letter-spacing:.6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.bar{background:var(--coal);color:#fff;padding:12px clamp(14px,3vw,36px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.kick{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--yel)}.bar h1{font-size:36px;line-height:1}
+.bar h1 i{font-style:normal;display:inline-block;background:#1479B8;border-radius:50%;width:.8em;height:.8em;margin-right:.18em;border:.14em solid #fff;vertical-align:-.04em}
+.stats{display:flex;gap:18px;font-size:12px;font-weight:600;align-items:center}.stats b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margin-right:6px;color:var(--yel)}.stats .rv b{color:#c3c9d1}
+.road{background:#0E3A63;padding:14px clamp(14px,3vw,36px) 16px;color:#fff;position:relative}
+.roadin{max-width:1000px;margin:0 auto;display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+.lane{flex:1;min-width:280px}.lane h3{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lane h3 span{font-family:var(--body);font-size:12px;font-weight:600;color:#fff}
+.gauge{position:relative;margin-top:8px;height:66px;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:30fr 30fr 30fr 10fr}
+.gauge .z{display:flex;align-items:flex-end;padding:0 0 5px 8px;font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.9)}
+.z1{background:#3FA9DC}.z2{background:#1E73B2}.z3{background:#123F78}.z4{background:#071B3A}
+.subm{position:absolute;top:8px;width:66px;height:33px;transition:left .6s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.bank{flex:0 0 150px;background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center}.bank b{font-family:var(--display);font-weight:400;font-size:40px;line-height:1;color:var(--line2)}.bank span{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--mute)}
+.sure{background:#EAF4FB;border-radius:12px;padding:10px 12px;margin:12px 0}.sure>b{display:block;font-size:14px;margin-bottom:8px}
+.sure .sb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sure button{font:600 14px var(--body);padding:10px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.sure button b{display:block;font-family:var(--display);font-weight:400;font-size:22px;color:var(--line2)}
+.sure button.on{background:var(--yel);border-color:var(--ink)}.sure button:disabled:not(.on){opacity:.35;cursor:default}
+.locked .opts,.locked .tray,.locked .slot,.locked .type,.locked .row{pointer-events:none;opacity:.3}
+.mapwrap{background:#fff;border-bottom:1px solid #dfe3e8;padding:6px clamp(8px,2vw,28px) 2px}
+.shelfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1000px;margin:0 auto;padding:6px 6px 8px}.shelf{display:flex;gap:5px}
+.medal{width:26px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eceff2;color:#b5bcc6;border:2px dashed #c3c9d1;flex:none}
+.medal svg{width:62%;height:62%;fill:currentColor}
+.medal.got{background:radial-gradient(circle at 35% 30%,#FFE58A,#FFC629 60%,#E0A400);color:#12335E;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.medal.fresh{animation:spin 1s}@keyframes spin{0%{transform:scale(.2) rotate(-200deg)}70%{transform:scale(1.35)}100%{transform:none}}
+.shelfcap{font-size:11.5px;font-weight:600;color:var(--mute)}.shelfcap b{color:var(--line2)}
+.main{padding:18px clamp(14px,3vw,36px);display:flex;flex-direction:column;gap:16px;max-width:900px;margin:0 auto}
+.panel{background:#fff;border:1px solid #dfe3e8;border-radius:16px;box-shadow:0 4px 14px rgba(32,36,43,.1);padding:22px}
+@media (max-width:600px){.bar h1{font-size:28px}}
+</style>
+<canvas id="confetti"></canvas><div id="toasts" aria-live="polite"></div>
+<header class="bar"><div><div class="kick">WORD ARCHITECTS · BLUEPRINT 07</div><h1 class="an"><i></i>DEEP DIVE</h1></div>
+ <div class="stats"><span><b id="sMe">0</b>right when certain</span><span><b id="sLeft" style="color:#fff">24</b>cards left</span></div></header>
+<div class="road"><div class="roadin"><div class="lane"><h3>DEPTH GAUGE <span id="risk"></span></h3><div class="gauge"><div class="z z1">SUNLIGHT</div><div class="z z2">TWILIGHT</div><div class="z z3">MIDNIGHT</div><div class="z z4">FLOOR</div><div class="subm" id="subm"><svg viewBox="0 0 64 32"><ellipse cx="30" cy="20" rx="26" ry="9" fill="#FFC629"/><rect x="24" y="6" width="12" height="8" rx="2" fill="#FFC629"/><rect x="30" y="1" width="2" height="6" fill="#FFC629"/><circle cx="20" cy="20" r="3" fill="#12335E"/><circle cx="31" cy="20" r="3" fill="#12335E"/><circle cx="42" cy="20" r="3" fill="#12335E"/><path d="M56 20l7-6v12z" fill="#FFC629"/></svg></div></div></div><div class="bank"><span>DEPTH</span><b id="sBank">0</b><span>POINTS</span></div></div></div>
+<div class="mapwrap"><div class="shelfrow"><div class="shelf" id="shelf"></div><div class="shelfcap" id="shelfcap"></div></div></div>
+<main class="main" id="main"></main>
+<style>
+.tile{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-weight:700;padding:0 14px;height:42px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.18);border:none;white-space:nowrap}
+.tp{background:#FFC629;color:var(--ink)}.tb{background:#1D4A82;color:#fff}.ts{background:#F26B3A;color:#fff}
+.lead{font-size:15px;line-height:1.55;color:#3b4654;max-width:62ch}.h{font-size:30px;color:var(--coal);line-height:1.1;text-wrap:balance}
+.btn{background:var(--coal);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 0 #000}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.btn.y{background:var(--yel);color:var(--ink);box-shadow:0 4px 0 #c99700}.btn.ghost{background:#fff;color:var(--coal);border:2px solid var(--coal);box-shadow:none}
+.tix{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media (max-width:620px){.tix{grid-template-columns:1fr}}
+.tk{text-align:left;border:none;background:#fff;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(32,36,43,.16);display:flex;min-height:150px;transition:transform .15s;overflow:hidden;color:var(--ink)}
+.tk:hover:not(:disabled){transform:translateY(-4px)}.tk:disabled{opacity:.4;cursor:default}
+.tk .stub{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--display);border-right:3px dashed #fff}.tk .stub b{font-weight:400;font-size:38px;line-height:1}.tk .stub span{font-size:9px;letter-spacing:1px}
+.tk .bd{padding:12px 14px;display:flex;flex-direction:column;gap:4px}.tk .bd b{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:1px}.tk p{font-size:13px;line-height:1.35}.tk small{margin-top:auto;font-weight:600;color:var(--mute);font-size:12px}
+.tF .stub{background:#2f8f55}.tM .stub{background:#1D4A82}.tS .stub{background:#C8501F}
+.signs{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.go{width:104px;height:104px;border-radius:50%;background:#1d7a45;color:#fff;border:6px solid #fff;box-shadow:0 0 0 4px #1d7a45,0 6px 0 4px #0e4a28;font-family:var(--display);font-size:34px;letter-spacing:2px}.go:active{transform:translateY(3px)}
+.yd{width:150px;height:104px;background:var(--yel);color:#12335E;border:none;border-radius:16px;box-shadow:0 6px 0 #c99700;font-family:var(--display);font-size:26px;letter-spacing:2px;line-height:1.05}.yd small{display:block;font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:0}.yd:active{transform:translateY(3px)}
+.signs p{font-size:13.5px;line-height:1.4;max-width:30ch;color:#3b4654}
+.q{font-size:19px;font-weight:500;line-height:1.45}.q b{color:var(--blue)}
+.focus{font-family:var(--display);font-size:34px;color:var(--blue);letter-spacing:1px;margin:10px 0 2px;word-break:break-word}
+.quote{background:#F1F3F5;border-radius:12px;padding:12px 16px;font-size:18px;line-height:1.45;margin-bottom:12px}
+.opts{display:grid;gap:10px;margin-top:16px}.opt{text-align:left;background:#fff;border:2px solid #cfd5dc;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:500;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--coal);background:#f6f7f9}.opt.ok{border-color:var(--good);background:#e5f5ec}.opt.no{border-color:var(--bad);background:#fdecea}.opt:disabled{cursor:default}.opt.gone{opacity:.3}
+.tray,.slot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.slot{min-height:62px;border:2px dashed #aab3bf;border-radius:12px;padding:8px 10px;margin:14px 0 10px;background:#fafbfc}
+.slot:empty::before{content:"Tap the tiles below in the right order";color:#8a94a2;font-size:14px}
+.tray .tile{cursor:pointer}.tray .tile:disabled{opacity:.25;box-shadow:none;cursor:default}
+.word{border:2px solid #cfd5dc;border-radius:10px;padding:8px 14px;background:#fff;font-weight:600;font-size:16px}
+input.type{font-family:inherit;font-size:22px;font-weight:600;color:#1F4FBF;border:none;border-bottom:3px solid var(--coal);padding:6px 4px;width:min(100%,360px);background:transparent;margin-top:14px}input.type:focus{outline:none;border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.fb{border-radius:14px;padding:14px 18px;margin-top:16px;font-size:15.5px;line-height:1.5}.fb.ok{background:#e5f5ec;border:2px solid var(--good)}.fb.no{background:#fdecea;border:2px solid var(--bad)}.fb .big{font-family:var(--display);font-size:22px;letter-spacing:.6px;display:block}
+.fb .st{display:block;margin-top:6px;background:rgba(255,255,255,.7);border-radius:8px;padding:6px 10px}
+.hint{background:#FFF4CC;border-radius:12px;padding:10px 14px;font-size:14.5px;margin-top:12px;line-height:1.45}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}.meta span{font-size:13px;font-weight:600;color:var(--mute)}
+.pill{font-family:var(--display);letter-spacing:1.2px;border-radius:12px;padding:2px 12px;font-size:14px;color:#fff}.pill.F{background:#2f8f55}.pill.M{background:#1D4A82}.pill.S{background:#C8501F}.meta .pill{color:#fff}
+.steps{display:grid;gap:8px;margin:14px 0 14px}.steps div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}.steps b.n{font-family:var(--display);font-weight:400;font-size:26px;color:var(--line);line-height:1;width:22px;flex:none}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.legend div{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.3}.legend .tile{height:32px;font-size:15px;min-width:64px}
+.rev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cred{font-size:11px;color:#8a94a2}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:30;max-width:min(340px,90vw)}
+.toast{background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(32,36,43,.35);padding:12px 16px;display:flex;gap:12px;align-items:center;animation:slide .45s}
+.toast .medal{width:52px}.toast b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--coal);display:block;letter-spacing:.5px}.toast span{font-size:13px;line-height:1.3}.toast small{font-size:10.5px;font-weight:700;letter-spacing:2px;color:var(--line)}
+@keyframes slide{from{transform:translateX(120%)}to{transform:none}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:25}
+.pass{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(32,36,43,.25);position:relative;overflow:hidden;display:flex}
+.pass .side{width:84px;flex:none;background:#0E3A63;color:#fff;display:flex;align-items:center;justify-content:center;border-right:4px dashed #fff}.pass .side span{font-family:var(--display);font-size:26px;letter-spacing:4px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.pass .in{padding:22px;flex:1;min-width:0;background-size:cover;background-position:center}
+.pass h2{font-size:36px;line-height:1.05;color:var(--line2);text-wrap:balance}.pass .nm{font-family:var(--body);font-size:20px;font-weight:600;color:var(--ink);background:transparent;border:none;border-bottom:2px solid var(--coal);padding:4px 2px;width:min(100%,320px);margin-top:10px}.pass .nm:focus{outline:none;border-color:var(--line)}
+.pass .st{display:flex;gap:22px;flex-wrap:wrap;margin:16px 0}.pass .st b{font-family:var(--display);font-weight:400;font-size:34px;color:var(--coal);display:block;line-height:1}.pass .st span{font-size:12px;font-weight:600;color:var(--mute)}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:620px){.bgrid{grid-template-columns:1fr 1fr}.pass .side{display:none}}
+.bcard{display:flex;gap:10px;align-items:center;background:#F1F3F5;border-radius:12px;padding:8px 10px}.bcard .medal{width:44px}.bcard b{font-size:13px;display:block}.bcard span{font-size:11px;line-height:1.25;color:var(--mute);display:block}.bcard.locked{opacity:.55}
+</style>
+<script>
+const TRAIN="";
+const T={re:"p",sub:"p",com:"p",aqu:"b",aqua:"b",mar:"b",pug:"b",pugn:"b",memor:"b",arium:"s",ine:"s",ant:"s",acious:"s",ate:"s",tic:"s",ilist:"s"};
+const MEAN={re:"back, again",sub:"under, below",aqu:"water",mar:"sea",pugn:"fight",arium:"a place for",ine:"like, related to",ant:"being that way",acious:"having the quality of"};
+const SURE=["","not sure","pretty sure","certain"];
+const CARDS=[
+{l:"F",t:"mc",q:"What does the base <b>aqu</b> or <b>aqua</b> mean?",o:["water","sea","fight","bird"],a:0,why:"aqu means water. An aquarium holds water.",rev:"aqu / aqua"},
+{l:"F",t:"mc",q:"What does the base <b>mar</b> mean?",o:["sea","water","fight","step"],a:0,why:"mar means sea. Marine = of the sea.",rev:"mar"},
+{l:"F",t:"mc",q:"What does the base <b>pug</b> or <b>pugn</b> mean?",o:["fight","sea","fast","remember"],a:0,why:"pug means fight. A pugilist is a boxer.",rev:"pug / pugn"},
+{l:"F",t:"mc",q:"What does the prefix <b>sub-</b> mean?",o:["under or below","back or again","with or together","apart or away"],a:0,why:"sub- means under. A submarine goes under the sea.",rev:"sub-"},
+{l:"F",t:"mc",q:"What does the suffix <b>-arium</b> mean?",o:["a place for","a person who","the act of","able to be"],a:0,why:"An aquarium is a place for water animals.",rev:"-arium"},
+{l:"F",t:"mc",q:"What does the suffix <b>-ilist</b> mean in the word <b>pugilist</b>?",o:["a person who","a place for","like, related to","the act of"],a:0,why:"A pugilist is a person who boxes.",rev:"-ilist"},
+{l:"F",t:"mc",q:"<b>Throwback!</b> What do the bases <b>avi</b> and <b>memor</b> mean?",o:["bird and remember","fast and step","water and sea","short and go"],a:0,why:"From Blueprint 06: avi = bird, memor = remember.",rev:"avi and memor (Blueprint 06)"},
+{l:"F",t:"mc",q:"What idea do all three words share?",f:"marine · submarine · aquamarine",o:["They are all about the sea","They are all about fighting","They are all about birds","They are all about speed"],a:0,why:"mar = sea.",rev:"mar"},
+{l:"M",t:"build",q:"Split this word into its parts. Build it as a word sum.",f:"submarine",a:["sub","mar","ine"],tray:["mar","ine","sub","re","aqu","ant"],why:"sub + mar + ine: under + sea + related to.",rev:"submarine"},
+{l:"M",t:"build",q:"Split this word into its parts. Build it as a word sum.",f:"repugnant",a:["re","pugn","ant"],tray:["ant","pugn","re","sub","pug","ine"],why:"re + pugn + ant: fighting back.",rev:"repugnant"},
+{l:"M",t:"type",q:"Build the word. Type it with correct spelling.",f:"aqu + arium",a:"aquarium",why:"aquarium: a tank or building where water animals are kept.",rev:"aquarium"},
+{l:"M",t:"type",q:"Which word means <b>“quick to argue or fight”</b>? Type it.",a:"pugnacious",why:"pugn + acious: full of fight.",rev:"pugnacious"},
+{l:"M",t:"build",q:"Build a word with <b>two bases</b>. It names a blue-green colour.",a:["aqua","mar","ine"],tray:["mar","aqua","ine","sub","pugn","arium"],why:"aqua + mar + ine = aquamarine: like sea water.",rev:"aquamarine"},
+{l:"M",t:"type",q:"This spelling is wrong. Type the word correctly.",f:"acquarium",a:"aquarium",why:"aqu + arium: the base is aqu. No c.",rev:"aquarium (spelling)"},
+{l:"M",t:"type",q:"This spelling is wrong. Type the word correctly.",f:"pugnatious",a:"pugnacious",why:"pugn + acious.",rev:"pugnacious (spelling)"},
+{l:"M",t:"build",q:"<b>Throwback!</b> Split this word into its parts.",f:"commemorate",a:["com","memor","ate"],tray:["memor","ate","com","re","mar","ine"],why:"From Blueprint 06: com + memor + ate.",rev:"commemorate (Blueprint 06)"},
+{l:"S",t:"mc",s:"The Romans built an <b>aqueduct</b> to bring fresh water into the city.",h:"duct means lead.",q:"What is an aqueduct?",o:["a channel or bridge that carries water","a ship that goes under water","a tank for fish","a kind of sword"],a:0,why:"aqu + duct: lead water.",rev:"aqueduct"},
+{l:"S",t:"mc",s:"Nova Scotia is one of the <b>Maritime</b> provinces.",h:"mar means sea.",q:"What does maritime mean?",o:["beside the sea; about the sea","far from any water","in the mountains","very cold"],a:0,why:"mar = sea.",rev:"maritime"},
+{l:"S",t:"mc",s:"We tied up the boat at the <b>marina</b>.",h:"mar means sea.",q:"What is a marina?",o:["a harbour with docks for small boats","a place where birds are kept","a boxing ring","an underwater cave"],a:0,why:"mar = sea.",rev:"marina"},
+{l:"S",t:"mc",s:"The town's wells draw from an <b>aquifer</b> deep under the ground.",h:"-fer means carry.",q:"What is an aquifer?",o:["a layer of rock or soil that holds water","a pipe that carries gas","a salt-water lake","a person who digs wells"],a:0,why:"aqu + fer: carries water.",rev:"aquifer"},
+{l:"S",t:"mc",s:"The old <b>mariner</b> steered by the stars.",h:"-er means a person who.",q:"What is a mariner?",o:["a sailor","a pilot","a boxer","a fish"],a:0,why:"A person of the sea.",rev:"mariner"},
+{l:"S",t:"mc",s:"She looked at the mouldy sandwich with <b>repugnance</b>.",h:"Think of repugnant.",q:"What is repugnance?",o:["strong disgust","great hunger","deep sadness","calm interest"],a:0,why:"re + pugn + ance: fighting back.",rev:"repugnance"},
+{l:"S",t:"mc",s:"The scientist stirred salt into water to make an _______ solution.",h:"-eous means like.",q:"Which word fits?",o:["aqueous","aquatic","marine","pugnacious"],a:0,why:"aqu + eous: like water; watery.",rev:"aqueous"},
+{l:"S",t:"mc",s:"The divers filmed <b>subaquatic</b> caves off the coast.",h:"You know all three parts.",q:"What does subaquatic mean?",o:["under water","beside the sea","full of fish","very salty"],a:0,why:"sub + aqua + tic.",rev:"subaquatic"}];
+const LV={F:{n:"SHALLOWS",f:1,d:"What does a word part mean?"},M:{n:"REEF",f:2,d:"Build, split or spell a word."},S:{n:"TRENCH",f:3,d:"Crack a new word in a sentence."}};
+const ICON={b1:'<path d="M4 20V9l8-5 8 5v11h-5v-6H9v6z"/>',ten:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3"/>',big:'<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>',top:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',con:'<rect x="2" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="9" width="6" height="6" rx="1.5"/>',full:'<rect x="2" y="4" width="9" height="7" rx="1.5"/><rect x="13" y="4" width="9" height="7" rx="1.5"/><rect x="2" y="13" width="9" height="7" rx="1.5"/><rect x="13" y="13" width="9" height="7" rx="1.5"/>',streak:'<path d="M13 2 6 13h5l-1 9 8-12h-5z"/>',back:'<path d="M12 5a7 7 0 1 1-6.6 4.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 4l3 6 5-3z"/>',safe:'<path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/>'};
+const BADGES=[["b1","First Dive","Get your first card right"],["ten","Twilight Zone","Reach 30 points"],["full","Midnight Zone","Reach 60 points"],["big","Sea Floor","Reach 90 points"],["con","Sure and Right","Get 5 cards right when you said Certain"],["streak","Hot Streak","Get 5 cards correct in a row"],["back","Comeback","Get a card right after missing it"],["top","Trench Explorer","Get 5 Trench cards right on the first try"],["safe","True Gauge","Say Certain 5 times or more and never be wrong"]];
+const RANKS=[[8,"CAPTAIN OF THE DEEP"],[6,"NAVIGATOR"],[3,"DIVER"],[0,"DECKHAND"]];
+const rankOf=n=>RANKS.find(r=>n>=r[0])[1];
+const $=id=>document.getElementById(id), main=$("main");
+let S={view:"start",score:0,bet:0,c3:0,w3:0,spr:0,right:0,wrongs:0,piles:null,cur:null,first:0,missed:[],tries:{},hint:false,badges:[],streak:0,comeback:false};
+const medal=(k,got,fresh)=>`<div class="medal${got?" got":""}${fresh?" fresh":""}" title="${BADGES.find(b=>b[0]===k)[1]}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></div>`;
+function drawShelf(fresh=[]){ const got=S.badges; $("shelf").innerHTML=BADGES.map(b=>medal(b[0],got.includes(b[0]),fresh.includes(b[0]))).join(""); $("shelfcap").innerHTML=`Badges: <b>${got.length} of 9</b> · Rank: <b>${rankOf(got.length)}</b>`; }
+function toast(k){ const b=BADGES.find(x=>x[0]===k); const d=document.createElement("div"); d.className="toast"; d.innerHTML=medal(k,true,true)+`<div><small>BADGE EARNED</small><b>${b[1]}</b><span>${b[2]}</span></div>`; const tb=$("toasts"); while(tb.children.length>1)tb.firstChild.remove(); tb.appendChild(d); setTimeout(()=>d.remove(),4200); }
+function confetti(n=110){ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return; const c=$("confetti"),x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight; const cols=["#FFC629","#F26B3A","#2A62A8","#ffffff","#12335E"]; const P=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,c:cols[Math.floor(Math.random()*5)]})); let t=0;
+ (function f(){ x.clearRect(0,0,c.width,c.height); P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore();}); if(++t<170)requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(); }
+
+const left=()=>S.piles?S.piles.F.length+S.piles.M.length+S.piles.S.length:24;
+
+function award(){ const fresh=[]; const give=k=>{if(!S.badges.includes(k)){S.badges.push(k);fresh.push(k);}};
+ if(S.right>=1)give("b1"); if(S.score>=30)give("ten"); if(S.score>=60)give("full"); if(S.score>=90)give("big"); if(S.c3>=5)give("con"); if(S.streak>=5)give("streak"); if(S.comeback)give("back"); if(S.spr>=5)give("top"); if(S.piles&&!left()&&S.answered&&!S.w3&&S.c3>=5)give("safe");
+ fresh.slice(0,2).forEach((k,i)=>setTimeout(()=>toast(k),i*500)); if(fresh.length)drawShelf(fresh); }
+function passport(){ try{ const p=JSON.parse(localStorage.getItem("wa-passport")||"{}"); const o=p.b07||{}; p.b07={game:"Deep Dive",badges:Math.max(S.badges.length,o.badges||0),score:Math.max(S.score,o.score||0),unit:"points"}; localStorage.setItem("wa-passport",JSON.stringify(p)); }catch(e){} }
+function best(){ try{ return (JSON.parse(localStorage.getItem("wa-passport")||"{}")).b07||null; }catch(e){return null;} }
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=()=>{try{window.claude?.hot?.snapshot(()=>S)}catch(e){}};
+function drawMap(){ const z=S.score>=90?"Sea floor":S.score>=60?"Midnight zone":S.score>=30?"Twilight zone":"Sunlight zone";
+ $("risk").textContent=z+(S.score>=90?"":` · ${(S.score>=60?90:S.score>=30?60:30)-S.score} more to the next zone`);
+ $("subm").style.left=`calc(${Math.min(S.score,100)}% - ${Math.min(S.score,100)*0.66}px)`; $("sMe").textContent=S.c3; $("sBank").textContent=S.score; $("sLeft").textContent=left()+(S.view==="card"&&!S.answered?1:0); }
+function start(){ const b=best(); main.innerHTML=`<div class="panel"><div class="kick" style="color:var(--line)">A WORD-PARTS GAME</div><h2 class="an h" style="margin:6px 0 10px">How deep can you dive?</h2>
+ <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="tile tb">aqua</span><span style="font-size:17px;font-weight:700">= water</span><span style="width:6px"></span><span class="tile tb">mar</span><span style="font-size:17px;font-weight:700">= sea</span><span style="width:6px"></span><span class="tile tb">pugn</span><span style="font-size:17px;font-weight:700">= fight</span></div>
+ <div class="steps"><div><b class="n">1</b><span>Pick a card. Harder cards are worth more points.</span></div><div><b class="n">2</b><span>Read the card. Then say <b>how sure you are</b>: 1 (not sure), 2 (pretty sure) or 3 (certain).</span></div><div><b class="n">3</b><span>Correct? You score the card's points <b>plus your sure number</b>. Your submarine dives deeper.</span></div><div><b class="n">4</b><span>Not correct? You <b>lose your sure number</b> and float back up. The card goes back into its pile.</span></div><div><b class="n">5</b><span>So be honest. Being certain and wrong costs the most.</span></div><div><b class="n">6</b><span>Stuck? Press <b>Ask the captain</b> for a hint. A hint takes 1 point off the card.</span></div></div>
+ ${b?`<p class="lead" style="margin-bottom:14px"><b>Your best on this device:</b> ${b.score} points and ${b.badges} badges. Can you beat it?</p>`:""}
+ <button class="btn y" id="go">Dive</button></div><p class="cred">Playing as a team? Share one screen and take turns.</p>`;
+ $("go").onclick=()=>{S={view:"pick",score:0,bet:0,c3:0,w3:0,spr:0,right:0,wrongs:0,piles:{F:shuffle([0,1,2,3,4,5,6,7]),M:shuffle([8,9,10,11,12,13,14,15]),S:shuffle([16,17,18,19,20,21,22,23])},cur:null,first:0,missed:[],tries:{},hint:false,badges:[],streak:0,comeback:false};render();}; }
+function pick(){ if(!left()){ S.view="end";return render();}
+ main.innerHTML=`<div><div class="kick" style="color:var(--line)">YOUR TURN</div><h2 class="an h" style="margin:6px 0 4px">Pick your card</h2><p class="lead">After you read the card, you will say how sure you are. Correct adds your sure number. Wrong takes it away.</p></div>
+ <div class="tix">${["F","M","S"].map(k=>`<button class="tk t${k}" data-k="${k}" ${S.piles[k].length?"":"disabled"}><span class="stub"><b>${LV[k].f}</b><span>${LV[k].f>1?"POINTS":"POINT"}</span></span><span class="bd"><b>${LV[k].n}</b><p>${LV[k].d}</p><small>${S.piles[k].length?`${S.piles[k].length} left`:"None left"}</small></span></button>`).join("")}</div>`;
+ main.querySelectorAll(".tk").forEach(b=>b.onclick=()=>{const k=b.dataset.k; S.cur=S.piles[k].shift(); S.view="card"; S.hint=false; S.bet=0; S.answered=false; render();}); }
+function worth(){ const c=CARDS[S.cur]; return Math.max(1,LV[c.l].f-(S.tries[S.cur]?1:0)-(S.hint?1:0)); }
+function card(){ const c=CARDS[S.cur], L=LV[c.l]; let body=""; const wtxt=()=>S.bet?`Right: +${worth()+S.bet} · Wrong: −${S.bet}`:`This card is worth ${worth()} ${worth()>1?"points":"point"}, plus your sure number`;
+ if(c.s) body+=`<div class="quote">“${c.s}”</div>`;
+ body+=`<div class="q">${c.q}</div>`+(c.f?`<div class="focus">${c.f}</div>`:"");
+ body+=`<div class="sure" id="sure"><b>First: how sure are you?</b><div class="sb">${[1,2,3].map(n=>`<button data-n="${n}"><b>${n}</b>${SURE[n][0].toUpperCase()+SURE[n].slice(1)}</button>`).join("")}</div></div>`;
+ if(c.t==="mc"){ const order=shuffle(c.o.map((_,i)=>i)); body+=`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${c.o[i]}</button>`).join("")}</div>`; }
+ if(c.t==="build"){ body+=`<div class="slot" id="slot"></div><div class="tray" id="tray">${c.tray.map(w=>`<button class="tile t${T[w]}" data-w="${w}">${w}</button>`).join("")}</div><div class="row"><button class="btn" id="check">Check</button><button class="btn ghost" id="clear">Clear</button></div>`; }
+ if(c.t==="type"){ body+=`<input class="type" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word" aria-label="Type the word"><div class="row"><button class="btn" id="check">Check</button></div>`; }
+ main.innerHTML=`<div class="panel locked" id="cardp"><div class="meta"><span class="pill ${c.l}">${L.n}</span><span id="w">${wtxt()}</span></div>${body}<div id="hint"></div><div class="row" id="hrow"><button class="btn ghost" id="hb">Ask the captain (hint)</button></div><div id="fb"></div></div>`;
+ const setBet=n=>{ S.bet=n; $("cardp").classList.remove("locked"); main.querySelectorAll("#sure button").forEach(b=>{ b.disabled=true; if(+b.dataset.n===n) b.classList.add("on"); }); $("w").textContent=wtxt(); const i=$("ans"); if(i){ i.disabled=false; i.focus(); } save(); };
+ main.querySelectorAll("#sure button").forEach(b=>b.onclick=()=>setBet(+b.dataset.n));
+ const hb=$("hb"); hb.onclick=()=>{ S.hint=true; hb.disabled=true; hb.style.opacity=.4; $("w").textContent=wtxt();
+   let h=c.h&&c.l==="S"?c.h:c.t==="mc"?"Two wrong answers are crossed out.":"Remember: "+Object.entries(MEAN).filter(([k])=>(Array.isArray(c.a)?c.a.includes(k):String(c.a).includes(k))).slice(0,4).map(([k,v])=>`<b>${k}</b> = ${v}`).join(" · ");
+   if(c.t==="mc"&&c.l==="F"){ let n=0; main.querySelectorAll(".opt").forEach(o=>{ if(+o.dataset.i!==c.a&&n<2){o.classList.add("gone");o.disabled=true;n++;} }); }
+   $("hint").innerHTML=`<div class="hint"><b>Hint:</b> ${h}</div>`; save(); };
+ const finish=(ok,shown)=>{ S.answered=true; try{WAT.ans(String(WAT.key(c)).replace(/<[^>]*>/g,"").slice(0,58)+" ["+(c.o&&typeof c.a==="number"?c.o[c.a]:Array.isArray(c.a)?c.a.join(" + "):c.a)+"]",!!ok)}catch(e_){} $("hrow").remove(); let msg; const bt=S.bet||1;
+   if(ok){ const f=worth(), tot=f+bt; if(!S.tries[S.cur]&&!S.hint){ S.first++; if(c.l==="S") S.spr++; } S.right++; S.streak++; if(S.tries[S.cur]) S.comeback=true; if(bt===3) S.c3++; const before=S.score; S.score+=tot; if([30,60,90].some(t=>before<t&&S.score>=t)) confetti(90);
+     msg=`<div class="fb ok"><span class="big">Correct! ${f} + ${bt} for being ${SURE[bt]} = ${tot} points.</span>Your submarine dives deeper.<br><b>Because:</b> ${c.why}</div>`; }
+   else { S.streak=0; S.wrongs++; if(bt===3) S.w3++; S.tries[S.cur]=(S.tries[S.cur]||0)+1; if(!S.missed.includes(c.rev)) S.missed.push(c.rev); S.piles[c.l].push(S.cur); S.score=Math.max(0,S.score-bt);
+     msg=`<div class="fb no"><span class="big">Not yet. You said ${SURE[bt]}, so you float up ${bt} ${bt>1?"points":"point"}.</span><b>The answer:</b> ${shown}<br><b>Because:</b> ${c.why}<br>${bt===3?"You were certain about this one. Read the reason twice. ":""}This card goes to the bottom of its pile. You will see it again.</div>`; }
+   $("fb").innerHTML=msg+`<div class="row"><button class="btn y" id="next">Next card</button></div>`; drawMap(); award();
+   $("next").onclick=()=>{ S.view="pick"; render(); }; $("next").focus(); save(); };
+ if(S.bet) setBet(S.bet);
+ if(c.t==="mc") main.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{ const i=+o.dataset.i; main.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(+x.dataset.i===c.a)x.classList.add("ok");}); if(i!==c.a)o.classList.add("no"); finish(i===c.a,c.o[c.a]); });
+ if(c.t==="build"){ const slot=$("slot"); let seq=[];
+   const redraw=()=>{ slot.innerHTML=seq.map((w,i)=>`<span class="tile t${T[w]}">${w}</span>`+(i<seq.length-1?'<b style="color:var(--mute);font-size:20px">+</b>':"")).join(""); $("tray").querySelectorAll("button").forEach(b=>b.disabled=seq.includes(b.dataset.w)); };
+   $("tray").querySelectorAll("button").forEach(b=>b.onclick=()=>{seq.push(b.dataset.w);redraw();}); $("clear").onclick=()=>{seq=[];redraw();};
+   $("check").onclick=()=>{ if(!seq.length)return; $("check").disabled=$("clear").disabled=true; $("tray").querySelectorAll("button").forEach(b=>b.disabled=true); finish(seq.join("|")===c.a.join("|"),c.a.join(" + ")); }; }
+ if(c.t==="type"){ const inp=$("ans"); inp.disabled=!S.bet; const go=()=>{ const v=inp.value.trim().toLowerCase(); if(!v)return; inp.disabled=true; $("check").disabled=true; finish(v===c.a,c.a); }; $("check").onclick=go; inp.onkeydown=e=>{if(e.key==="Enter")go();}; } }
+function end(){ try{WAT.done()}catch(e_){} passport(); const n=S.badges.length, rank=rankOf(n); const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+ main.innerHTML=`<div class="pass"><div class="side"><span>DIVE LOG</span></div><div class="in"><div class="kick" style="color:var(--line)">DIVE COMPLETE · OFFICIAL WORD ARCHITECT</div><h2 class="an" style="margin:8px 0 4px;color:var(--line2)">${rank}</h2>
+ <input class="nm" id="nm" maxlength="30" autocomplete="off" placeholder="Type your name here" aria-label="Your name for the dive log"><div style="font-size:12px;margin-top:6px;color:var(--mute)">Blueprint 07 · aqua = water · mar = sea · pugn = fight · ${today}</div>
+ <div class="st"><div><b>${S.score}</b><span>points of depth</span></div><div><b>${S.c3}</b><span>right when certain</span></div><div><b>${S.w3}</b><span>wrong when certain</span></div><div><b>${n} of 9</b><span>badges earned</span></div></div>
+ <div class="bgrid">${BADGES.map(b=>`<div class="bcard${S.badges.includes(b[0])?"":" locked"}">${medal(b[0],S.badges.includes(b[0]))}<div><b>${b[1]}</b><span>${b[2]}</span></div></div>`).join("")}</div></div></div>
+ <div class="panel">${S.missed.length?`<b style="font-size:14px">Review these before next time:</b><div class="rev">${S.missed.map(m=>`<span class="word">${m}</span>`).join("")}</div>`:`<p class="lead"><b>No misses.</b> You can explain every part of an aqu, mar or pug word.</p>`}
+ <p class="lead" style="margin-top:12px">${n<9?`<b>${9-n} ${9-n>1?"badges":"badge"} still locked.</b> Play again to earn ${9-n>1?"them":"it"} and raise your rank.`:"<b>All 9 badges.</b> You are a Captain of the Deep."} Type your name and show this screen to your teacher.</p>
+ <div class="row"><button class="btn y" id="again">Play again</button></div></div>`; $("again").onclick=()=>{S.view="start";S.score=0;S.badges=[];S.piles=null;S.celebrated=false;render();}; if(!S.celebrated){S.celebrated=true;confetti(220);} }
+function render(){ ({start,pick,card,end})[S.view](); drawMap(); drawShelf(); save(); }
+function boot(d){ if(d&&d.view&&d.piles){ S=Object.assign(S,d); if(S.view==="card"&&S.answered)S.view="pick"; } render(); }
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script></body></html>

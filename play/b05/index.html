@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick Up the Pace celer and gress game</title>
+<meta name="claude:search" content="Pick Up the Pace is a word-parts game for Grade 7 and 8 students about the bases celer, which means fast, and gress, which means step. Players answer cards about prefixes, bases and suffixes. Every correct answer makes them accelerate to a higher pace with a bigger bonus, and every wrong answer makes them decelerate, with nine badges and a Race Bib at the end. A red running track with white lane lines and a four-step pace meter. A morphology and vocabulary practice game.">
+<link href="../../fonts/fonts.css" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../wa.js"></script>
+<style>
+:root{--coal:#23262B;--line:#C4452B;--line2:#8F2E1B;--yel:#FFC629;--blue:#1D4A82;--org:#F26B3A;--ink:#1B2430;--paper:#EEF0F2;--mute:#5B6675;--good:#1d7a45;--bad:#b3261e;color-scheme:light;
+ --display:Anton,Impact,sans-serif;--body:Poppins,Arial,sans-serif} /* layout: road with at-risk cards and bank across the top, card desk below */
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--paper)}
+button{font-family:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.an{font-family:var(--display);font-weight:400;letter-spacing:.6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.bar{background:var(--coal);color:#fff;padding:12px clamp(14px,3vw,36px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.kick{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--yel)}.bar h1{font-size:36px;line-height:1}
+.bar h1 i{font-style:normal;display:inline-block;background:#C4452B;border-radius:50%;width:.8em;height:.8em;margin-right:.18em;border:.14em solid #fff;vertical-align:-.04em}
+.stats{display:flex;gap:18px;font-size:12px;font-weight:600;align-items:center}.stats b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margin-right:6px;color:var(--yel)}.stats .rv b{color:#c3c9d1}
+.road{background:#C4452B;background-image:repeating-linear-gradient(180deg,transparent 0 38px,rgba(255,255,255,.55) 38px 40px);padding:14px clamp(14px,3vw,36px) 16px;color:#fff;position:relative}
+.roadin{max-width:1000px;margin:0 auto;display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+.lane{flex:1;min-width:280px}.lane h3{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lane h3 span{font-family:var(--body);font-size:12px;font-weight:600;color:#fff}
+.paces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.pc{height:62px;border-radius:10px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:transform .25s,background .25s}
+.pc b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:1px;line-height:1.1}.pc span{font-size:11px;font-weight:700}
+.pc.done{background:rgba(255,255,255,.45);color:#5a1c10}.pc.cur{background:#fff;color:var(--line2);border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),0 5px 0 rgba(0,0,0,.25);transform:translateY(-3px)}.pc.cur b{font-size:20px}
+.pc.up{animation:pop .5s}.pc.down{animation:slip .5s}
+@keyframes pop{0%{transform:translateX(-46px);opacity:.2}100%{transform:translateY(-3px);opacity:1}}@keyframes slip{0%{transform:translateX(46px);opacity:.2}100%{transform:translateY(-3px);opacity:1}}
+.bank{flex:0 0 150px;background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center}.bank b{font-family:var(--display);font-weight:400;font-size:40px;line-height:1;color:var(--line2)}.bank span{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--mute)}
+.mapwrap{background:#fff;border-bottom:1px solid #dfe3e8;padding:6px clamp(8px,2vw,28px) 2px}
+.shelfrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1000px;margin:0 auto;padding:6px 6px 8px}.shelf{display:flex;gap:5px}
+.medal{width:26px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eceff2;color:#b5bcc6;border:2px dashed #c3c9d1;flex:none}
+.medal svg{width:62%;height:62%;fill:currentColor}
+.medal.got{background:radial-gradient(circle at 35% 30%,#FFE58A,#FFC629 60%,#E0A400);color:#12335E;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.medal.fresh{animation:spin 1s}@keyframes spin{0%{transform:scale(.2) rotate(-200deg)}70%{transform:scale(1.35)}100%{transform:none}}
+.shelfcap{font-size:11.5px;font-weight:600;color:var(--mute)}.shelfcap b{color:var(--line2)}
+.main{padding:18px clamp(14px,3vw,36px);display:flex;flex-direction:column;gap:16px;max-width:900px;margin:0 auto}
+.panel{background:#fff;border:1px solid #dfe3e8;border-radius:16px;box-shadow:0 4px 14px rgba(32,36,43,.1);padding:22px}
+@media (max-width:600px){.bar h1{font-size:28px}}
+</style>
+<canvas id="confetti"></canvas><div id="toasts" aria-live="polite"></div>
+<header class="bar"><div><div class="kick">WORD ARCHITECTS · BLUEPRINT 05</div><h1 class="an"><i></i>PICK UP THE PACE</h1></div>
+ <div class="stats"><span><b id="sMe">+0</b>pace bonus</span><span><b id="sLeft" style="color:#fff">24</b>cards left</span></div></header>
+<div class="road"><div class="roadin"><div class="lane"><h3>YOUR PACE <span id="risk"></span></h3><div class="paces" id="slots"></div></div><div class="bank"><span>SCORE</span><b id="sBank">0</b><span>POINTS</span></div></div></div>
+<div class="mapwrap"><div class="shelfrow"><div class="shelf" id="shelf"></div><div class="shelfcap" id="shelfcap"></div></div></div>
+<main class="main" id="main"></main>
+<style>
+.tile{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-weight:700;padding:0 14px;height:42px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.18);border:none;white-space:nowrap}
+.tp{background:#FFC629;color:var(--ink)}.tb{background:#1D4A82;color:#fff}.ts{background:#F26B3A;color:#fff}
+.lead{font-size:15px;line-height:1.55;color:#3b4654;max-width:62ch}.h{font-size:30px;color:var(--coal);line-height:1.1;text-wrap:balance}
+.btn{background:var(--coal);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 0 #000}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.btn.y{background:var(--yel);color:var(--ink);box-shadow:0 4px 0 #c99700}.btn.ghost{background:#fff;color:var(--coal);border:2px solid var(--coal);box-shadow:none}
+.tix{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media (max-width:620px){.tix{grid-template-columns:1fr}}
+.tk{text-align:left;border:none;background:#fff;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(32,36,43,.16);display:flex;min-height:150px;transition:transform .15s;overflow:hidden;color:var(--ink)}
+.tk:hover:not(:disabled){transform:translateY(-4px)}.tk:disabled{opacity:.4;cursor:default}
+.tk .stub{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--display);border-right:3px dashed #fff}.tk .stub b{font-weight:400;font-size:38px;line-height:1}.tk .stub span{font-size:9px;letter-spacing:1px}
+.tk .bd{padding:12px 14px;display:flex;flex-direction:column;gap:4px}.tk .bd b{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:1px}.tk p{font-size:13px;line-height:1.35}.tk small{margin-top:auto;font-weight:600;color:var(--mute);font-size:12px}
+.tF .stub{background:#2f8f55}.tM .stub{background:#1D4A82}.tS .stub{background:#C8501F}
+.signs{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.go{width:104px;height:104px;border-radius:50%;background:#1d7a45;color:#fff;border:6px solid #fff;box-shadow:0 0 0 4px #1d7a45,0 6px 0 4px #0e4a28;font-family:var(--display);font-size:34px;letter-spacing:2px}.go:active{transform:translateY(3px)}
+.yd{width:150px;height:104px;background:var(--yel);color:#12335E;border:none;border-radius:16px;box-shadow:0 6px 0 #c99700;font-family:var(--display);font-size:26px;letter-spacing:2px;line-height:1.05}.yd small{display:block;font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:0}.yd:active{transform:translateY(3px)}
+.signs p{font-size:13.5px;line-height:1.4;max-width:30ch;color:#3b4654}
+.q{font-size:19px;font-weight:500;line-height:1.45}.q b{color:var(--blue)}
+.focus{font-family:var(--display);font-size:34px;color:var(--blue);letter-spacing:1px;margin:10px 0 2px;word-break:break-word}
+.quote{background:#F1F3F5;border-radius:12px;padding:12px 16px;font-size:18px;line-height:1.45;margin-bottom:12px}
+.opts{display:grid;gap:10px;margin-top:16px}.opt{text-align:left;background:#fff;border:2px solid #cfd5dc;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:500;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--coal);background:#f6f7f9}.opt.ok{border-color:var(--good);background:#e5f5ec}.opt.no{border-color:var(--bad);background:#fdecea}.opt:disabled{cursor:default}.opt.gone{opacity:.3}
+.tray,.slot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.slot{min-height:62px;border:2px dashed #aab3bf;border-radius:12px;padding:8px 10px;margin:14px 0 10px;background:#fafbfc}
+.slot:empty::before{content:"Tap the tiles below in the right order";color:#8a94a2;font-size:14px}
+.tray .tile{cursor:pointer}.tray .tile:disabled{opacity:.25;box-shadow:none;cursor:default}
+.word{border:2px solid #cfd5dc;border-radius:10px;padding:8px 14px;background:#fff;font-weight:600;font-size:16px}
+input.type{font-family:inherit;font-size:22px;font-weight:600;color:#1F4FBF;border:none;border-bottom:3px solid var(--coal);padding:6px 4px;width:min(100%,360px);background:transparent;margin-top:14px}input.type:focus{outline:none;border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.fb{border-radius:14px;padding:14px 18px;margin-top:16px;font-size:15.5px;line-height:1.5}.fb.ok{background:#e5f5ec;border:2px solid var(--good)}.fb.no{background:#fdecea;border:2px solid var(--bad)}.fb .big{font-family:var(--display);font-size:22px;letter-spacing:.6px;display:block}
+.fb .st{display:block;margin-top:6px;background:rgba(255,255,255,.7);border-radius:8px;padding:6px 10px}
+.hint{background:#FFF4CC;border-radius:12px;padding:10px 14px;font-size:14.5px;margin-top:12px;line-height:1.45}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}.meta span{font-size:13px;font-weight:600;color:var(--mute)}
+.pill{font-family:var(--display);letter-spacing:1.2px;border-radius:12px;padding:2px 12px;font-size:14px;color:#fff}.pill.F{background:#2f8f55}.pill.M{background:#1D4A82}.pill.S{background:#C8501F}.meta .pill{color:#fff}
+.steps{display:grid;gap:8px;margin:14px 0 14px}.steps div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}.steps b.n{font-family:var(--display);font-weight:400;font-size:26px;color:var(--line);line-height:1;width:22px;flex:none}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.legend div{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.3}.legend .tile{height:32px;font-size:15px;min-width:64px}
+.rev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cred{font-size:11px;color:#8a94a2}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:30;max-width:min(340px,90vw)}
+.toast{background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(32,36,43,.35);padding:12px 16px;display:flex;gap:12px;align-items:center;animation:slide .45s}
+.toast .medal{width:52px}.toast b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--coal);display:block;letter-spacing:.5px}.toast span{font-size:13px;line-height:1.3}.toast small{font-size:10.5px;font-weight:700;letter-spacing:2px;color:var(--line)}
+@keyframes slide{from{transform:translateX(120%)}to{transform:none}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:25}
+.pass{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(32,36,43,.25);position:relative;overflow:hidden;display:flex}
+.pass .side{width:84px;flex:none;background:var(--line);color:#fff;display:flex;align-items:center;justify-content:center;border-right:4px dashed #fff}.pass .side span{font-family:var(--display);font-size:26px;letter-spacing:4px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.pass .in{padding:22px;flex:1;min-width:0;background-size:cover;background-position:center}
+.pass h2{font-size:36px;line-height:1.05;color:var(--line2);text-wrap:balance}.pass .nm{font-family:var(--body);font-size:20px;font-weight:600;color:var(--ink);background:transparent;border:none;border-bottom:2px solid var(--coal);padding:4px 2px;width:min(100%,320px);margin-top:10px}.pass .nm:focus{outline:none;border-color:var(--line)}
+.pass .st{display:flex;gap:22px;flex-wrap:wrap;margin:16px 0}.pass .st b{font-family:var(--display);font-weight:400;font-size:34px;color:var(--coal);display:block;line-height:1}.pass .st span{font-size:12px;font-weight:600;color:var(--mute)}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:620px){.bgrid{grid-template-columns:1fr 1fr}.pass .side{display:none}}
+.bcard{display:flex;gap:10px;align-items:center;background:#F1F3F5;border-radius:12px;padding:8px 10px}.bcard .medal{width:44px}.bcard b{font-size:13px;display:block}.bcard span{font-size:11px;line-height:1.25;color:var(--mute);display:block}.bcard.locked{opacity:.55}
+</style>
+<script>
+const TRAIN="";
+const T={ac:"p",de:"p",di:"p",pro:"p",re:"p",celer:"b",gress:"b",cess:"b",ate:"s",ion:"s",ation:"s",ible:"s"};
+const MEAN={ac:"to, toward",de:"down, away",di:"apart, away",pro:"forward",re:"back, again",celer:"fast",gress:"step",ate:"to make",ion:"the act of doing it",ation:"the act of doing it"};
+const CARDS=[
+{l:"F",t:"mc",q:"What does the base <b>celer</b> mean?",o:["fast","step","short","go"],a:0,why:"celer means fast. Accelerate = to make faster.",rev:"celer"},
+{l:"F",t:"mc",q:"What does the base <b>gress</b> mean?",o:["step","fast","pull","build"],a:0,why:"gress means step. Progress = a step forward.",rev:"gress"},
+{l:"F",t:"mc",q:"What does the prefix <b>de-</b> mean in the word <b>decelerate</b>?",o:["down or away","to or toward","forward","again"],a:0,why:"de- means down. Decelerate = to bring the speed down.",rev:"de-"},
+{l:"F",t:"mc",q:"What does the prefix <b>di-</b> mean?",o:["apart or away","with or together","forward","to or toward"],a:0,why:"di- means apart or away. Digress = to step away from the topic.",rev:"di-"},
+{l:"F",t:"mc",q:"What does the prefix <b>re-</b> mean in the word <b>regress</b>?",o:["back","forward","apart","not"],a:0,why:"re- means back. Regress = to step back.",rev:"re-"},
+{l:"F",t:"mc",q:"What do the suffixes <b>-ion</b> and <b>-ation</b> mean?",o:["the act of doing it","able to be","to make","a person who"],a:0,why:"-ion and -ation turn an action into a thing. Acceleration = the act of speeding up.",rev:"-ion and -ation"},
+{l:"F",t:"mc",q:"<b>Throwback!</b> What does the base <b>cede</b>, <b>ceed</b> or <b>cess</b> mean?",o:["go, or give way","short","fast","step"],a:0,why:"From Blueprint 04: cede, ceed and cess mean go.",rev:"cede / ceed / cess (Blueprint 04)"},
+{l:"F",t:"mc",q:"What idea do all three words share?",f:"progress · regress · digress",o:["They are all about stepping","They are all about speed","They are all about being short","They are all about building"],a:0,why:"gress = step: a step forward, a step back, a step away.",rev:"gress"},
+{l:"M",t:"build",q:"Split this word into its parts. Build it as a word sum.",f:"acceleration",a:["ac","celer","ation"],tray:["celer","ation","ac","de","ion","gress"],why:"ac + celer + ation: toward + fast + the act of.",rev:"acceleration"},
+{l:"M",t:"build",q:"Split this word into its parts. Build it as a word sum.",f:"digression",a:["di","gress","ion"],tray:["ion","gress","di","de","ation","celer"],why:"di + gress + ion: away + step + the act of.",rev:"digression"},
+{l:"M",t:"type",q:"Build the word. Type it with correct spelling.",f:"de + celer + ate",a:"decelerate",why:"decelerate: to slow down.",rev:"decelerate"},
+{l:"M",t:"type",q:"Which word means <b>“to step back to an earlier state”</b>? Type it.",a:"regress",why:"re + gress: step back.",rev:"regress"},
+{l:"M",t:"build",q:"Build a word that means <b>“the act of stepping forward.”</b>",a:["pro","gress","ion"],tray:["gress","pro","ion","re","ate","celer"],why:"pro + gress + ion = progression.",rev:"progression"},
+{l:"M",t:"type",q:"This spelling is wrong. Type the word correctly.",f:"acelerate",a:"accelerate",why:"ac + celer: two c's.",rev:"accelerate (spelling)"},
+{l:"M",t:"type",q:"This spelling is wrong. Type the word correctly.",f:"digresion",a:"digression",why:"gress + ion: keep both s's.",rev:"digression (spelling)"},
+{l:"M",t:"build",q:"<b>Throwback!</b> Split this word into its parts.",f:"accessible",a:["ac","cess","ible"],tray:["ible","cess","ac","pro","ion","gress"],why:"From Blueprint 04: ac + cess + ible.",rev:"accessible (Blueprint 04)"},
+{l:"S",t:"mc",s:"The team played an <b>aggressive</b> game and never backed off.",h:"ag- means toward, like ac-.",q:"What does aggressive mean, part by part?",o:["stepping toward the other side; forceful","stepping back; shy","very fast","slow and careful"],a:0,why:"ag + gress + ive: stepping toward.",rev:"aggressive"},
+{l:"S",t:"mc",s:"Five hundred students met at the youth science <b>congress</b>.",h:"con- means together.",q:"Why is a big meeting called a congress?",o:["People step together into one place","People speed up their work","People step away from each other","People take a short break"],a:0,why:"con + gress: step together.",rev:"congress"},
+{l:"S",t:"mc",s:"Press the <b>accelerator</b> gently when the light turns green.",h:"-or means a thing that.",q:"What does an accelerator do?",o:["It makes the car go faster","It slows the car down","It turns the car around","It locks the doors"],a:0,why:"ac + celer + ate + or: a thing that makes it faster.",rev:"accelerator"},
+{l:"S",t:"mc",s:"In an emergency, use the nearest <b>egress</b>.",h:"e- means out.",q:"What is an egress?",o:["a way out; an exit","a way in; an entrance","a fire alarm","a set of stairs going up"],a:0,why:"e + gress: step out.",rev:"egress"},
+{l:"S",t:"mc",s:"Breaking the rule was a serious <b>transgression</b>.",h:"trans- means across.",q:"What is a transgression?",o:["stepping across a line; breaking a rule","a step forward; an improvement","a fast run","a long speech"],a:0,why:"trans + gress + ion: the act of stepping across.",rev:"transgression"},
+{l:"S",t:"mc",s:"She follows a <b>progressive</b> training plan: a little harder each week.",h:"pro- means forward.",q:"What does progressive mean?",o:["going forward step by step","going back to the start","staying the same","very fast and very short"],a:0,why:"pro + gress + ive: stepping forward.",rev:"progressive"},
+{l:"S",t:"mc",s:"Stay on topic in your speech. Please do not _______.",h:"di- means away.",q:"Which word fits?",o:["digress","progress","accelerate","regress"],a:0,why:"di + gress: step away from the topic.",rev:"digress"},
+{l:"S",t:"mc",s:"The trail has a <b>gradual</b> climb, so it is easy to walk.",h:"grad is a word cousin of gress.",q:"What does gradual mean?",o:["little by little; step by step","very steep","fast and sudden","going downhill"],a:0,why:"grad = step. Gradual means step by step.",rev:"gradual"}];
+const LV={F:{n:"JOG",f:1,d:"What does a word part mean?"},M:{n:"RUN",f:2,d:"Build, split or spell a word."},S:{n:"SPRINT",f:3,d:"Crack a new word in a sentence."}};
+const ICON={b1:'<path d="M4 20V9l8-5 8 5v11h-5v-6H9v6z"/>',ten:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3"/>',big:'<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>',top:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',con:'<rect x="2" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="9" width="6" height="6" rx="1.5"/>',full:'<rect x="2" y="4" width="9" height="7" rx="1.5"/><rect x="13" y="4" width="9" height="7" rx="1.5"/><rect x="2" y="13" width="9" height="7" rx="1.5"/><rect x="13" y="13" width="9" height="7" rx="1.5"/>',streak:'<path d="M13 2 6 13h5l-1 9 8-12h-5z"/>',back:'<path d="M12 5a7 7 0 1 1-6.6 4.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 4l3 6 5-3z"/>',safe:'<path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/>'};
+const BADGES=[["b1","Off the Blocks","Get your first card right"],["full","Top Speed","Reach Pace 4"],["con","Holding Pace","Get 3 cards right at top speed"],["ten","Strong Run","Score 40 points"],["big","Record Run","Score 80 points"],["streak","Hot Streak","Get 5 cards correct in a row"],["back","Comeback","Get a card right after missing it"],["top","Sprint Star","Get 5 Sprint cards right on the first try"],["safe","Never Slowed","Finish without slowing down once"]];
+const RANKS=[[8,"RECORD BREAKER"],[6,"PACE SETTER"],[3,"STEADY STRIDER"],[0,"WARMING UP"]];
+const rankOf=n=>RANKS.find(r=>n>=r[0])[1];
+const $=id=>document.getElementById(id), main=$("main");
+let S={view:"start",score:0,pace:1,top:0,slow:0,hit4:false,spr:0,right:0,piles:null,cur:null,first:0,missed:[],tries:{},hint:false,badges:[],streak:0,comeback:false};
+const medal=(k,got,fresh)=>`<div class="medal${got?" got":""}${fresh?" fresh":""}" title="${BADGES.find(b=>b[0]===k)[1]}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></div>`;
+function drawShelf(fresh=[]){ const got=S.badges; $("shelf").innerHTML=BADGES.map(b=>medal(b[0],got.includes(b[0]),fresh.includes(b[0]))).join(""); $("shelfcap").innerHTML=`Badges: <b>${got.length} of 9</b> · Rank: <b>${rankOf(got.length)}</b>`; }
+function toast(k){ const b=BADGES.find(x=>x[0]===k); const d=document.createElement("div"); d.className="toast"; d.innerHTML=medal(k,true,true)+`<div><small>BADGE EARNED</small><b>${b[1]}</b><span>${b[2]}</span></div>`; const tb=$("toasts"); while(tb.children.length>1)tb.firstChild.remove(); tb.appendChild(d); setTimeout(()=>d.remove(),4200); }
+function confetti(n=110){ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return; const c=$("confetti"),x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight; const cols=["#FFC629","#F26B3A","#2A62A8","#ffffff","#12335E"]; const P=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,c:cols[Math.floor(Math.random()*5)]})); let t=0;
+ (function f(){ x.clearRect(0,0,c.width,c.height); P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore();}); if(++t<170)requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(); }
+
+const left=()=>S.piles?S.piles.F.length+S.piles.M.length+S.piles.S.length:24;
+const bonus=()=>S.pace-1;
+function award(){ const fresh=[]; const give=k=>{if(!S.badges.includes(k)){S.badges.push(k);fresh.push(k);}};
+ if(S.right>=1)give("b1"); if(S.hit4)give("full"); if(S.top>=3)give("con"); if(S.score>=40)give("ten"); if(S.score>=80)give("big"); if(S.streak>=5)give("streak"); if(S.comeback)give("back"); if(S.spr>=5)give("top"); if(S.piles&&!left()&&S.answered&&!S.slow)give("safe");
+ fresh.slice(0,2).forEach((k,i)=>setTimeout(()=>toast(k),i*500)); if(fresh.length)drawShelf(fresh); }
+function passport(){ try{ const p=JSON.parse(localStorage.getItem("wa-passport")||"{}"); const o=p.b05||{}; p.b05={game:"Pick Up the Pace",badges:Math.max(S.badges.length,o.badges||0),score:Math.max(S.score,o.score||0),unit:"points"}; localStorage.setItem("wa-passport",JSON.stringify(p)); }catch(e){} }
+function best(){ try{ return (JSON.parse(localStorage.getItem("wa-passport")||"{}")).b05||null; }catch(e){return null;} }
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=()=>{try{window.claude?.hot?.snapshot(()=>S)}catch(e){}};
+function drawMap(dir){ $("slots").innerHTML=[1,2,3,4].map(n=>`<div class="pc${n<S.pace?" done":n===S.pace?" cur"+(dir?" "+dir:""):""}"><b>${n===4?"TOP SPEED":"PACE "+n}</b><span>+${n-1} bonus</span></div>`).join("");
+ $("risk").textContent=S.pace===4?"Top speed: every correct card scores 3 extra":S.pace===1?"Pace 1: no bonus yet. Get a card right to accelerate.":`Pace ${S.pace}: every correct card scores ${bonus()} extra`; $("sMe").textContent="+"+bonus(); $("sBank").textContent=S.score; $("sLeft").textContent=left()+(S.view==="card"&&!S.answered?1:0); }
+function start(){ const b=best(); main.innerHTML=`<div class="panel"><div class="kick" style="color:var(--line)">A WORD-PARTS GAME</div><h2 class="an h" style="margin:6px 0 10px">How fast can you go?</h2>
+ <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="tile tb">celer</span><span style="font-size:19px;font-weight:700">= fast</span><span style="width:10px"></span><span class="tile tb">gress</span><span style="font-size:19px;font-weight:700">= step</span></div>
+ <div class="steps"><div><b class="n">1</b><span>Pick a card. Harder cards are worth more points.</span></div><div><b class="n">2</b><span>Correct? You score the card's points <b>plus your pace bonus</b>.</span></div><div><b class="n">3</b><span>Then you <b>accelerate</b>: you go up one pace, and your bonus gets bigger. Pace 4 is top speed.</span></div><div><b class="n">4</b><span>Not correct? Read why. You <b>decelerate</b>: you go down one pace. The card goes back into its pile.</span></div><div><b class="n">5</b><span>Before you pick, ask yourself: <b>which card am I sure about?</b></span></div><div><b class="n">6</b><span>Stuck? Press <b>Ask the coach</b> for a hint. A hint takes 1 point off the card.</span></div></div>
+ ${b?`<p class="lead" style="margin-bottom:14px"><b>Your best on this device:</b> ${b.score} points and ${b.badges} badges. Can you beat it?</p>`:""}
+ <button class="btn y" id="go">On your marks</button></div><p class="cred">Playing as a team? Share one screen and take turns.</p>`;
+ $("go").onclick=()=>{S={view:"pick",score:0,pace:1,top:0,slow:0,hit4:false,spr:0,right:0,piles:{F:shuffle([0,1,2,3,4,5,6,7]),M:shuffle([8,9,10,11,12,13,14,15]),S:shuffle([16,17,18,19,20,21,22,23])},cur:null,first:0,missed:[],tries:{},hint:false,badges:[],streak:0,comeback:false};render();}; }
+function pick(){ if(!left()){ S.view="end";return render();}
+ main.innerHTML=`<div><div class="kick" style="color:var(--line)">YOUR TURN</div><h2 class="an h" style="margin:6px 0 4px">Pick your card</h2><p class="lead">You are at <b>${S.pace===4?"top speed":"Pace "+S.pace}</b>. ${bonus()?`Every correct card scores <b>${bonus()} extra</b>. A wrong answer slows you down one pace.`:"No bonus yet. Get a card right and you accelerate to Pace 2."} Which card are you sure about?</p></div>
+ <div class="tix">${["F","M","S"].map(k=>`<button class="tk t${k}" data-k="${k}" ${S.piles[k].length?"":"disabled"}><span class="stub"><b>${LV[k].f}</b><span>${LV[k].f>1?"POINTS":"POINT"}</span></span><span class="bd"><b>${LV[k].n}</b><p>${LV[k].d}</p><small>${S.piles[k].length?`Worth ${LV[k].f+bonus()} at your pace · ${S.piles[k].length} left`:"None left"}</small></span></button>`).join("")}</div>`;
+ main.querySelectorAll(".tk").forEach(b=>b.onclick=()=>{const k=b.dataset.k; S.cur=S.piles[k].shift(); S.view="card"; S.hint=false; S.answered=false; render();}); }
+function worth(){ const c=CARDS[S.cur]; return Math.max(1,LV[c.l].f-(S.tries[S.cur]?1:0)-(S.hint?1:0)); }
+function card(){ const c=CARDS[S.cur], L=LV[c.l]; let body=""; const wtxt=()=>`This card: ${worth()} + ${bonus()} pace bonus = ${worth()+bonus()} ${worth()+bonus()>1?"points":"point"}`;
+ if(c.s) body+=`<div class="quote">“${c.s}”</div>`;
+ body+=`<div class="q">${c.q}</div>`+(c.f?`<div class="focus">${c.f}</div>`:"");
+ if(c.t==="mc"){ const order=shuffle(c.o.map((_,i)=>i)); body+=`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${c.o[i]}</button>`).join("")}</div>`; }
+ if(c.t==="build"){ body+=`<div class="slot" id="slot"></div><div class="tray" id="tray">${c.tray.map(w=>`<button class="tile t${T[w]}" data-w="${w}">${w}</button>`).join("")}</div><div class="row"><button class="btn" id="check">Check</button><button class="btn ghost" id="clear">Clear</button></div>`; }
+ if(c.t==="type"){ body+=`<input class="type" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word" aria-label="Type the word"><div class="row"><button class="btn" id="check">Check</button></div>`; }
+ main.innerHTML=`<div class="panel"><div class="meta"><span class="pill ${c.l}">${L.n}</span><span id="w">${wtxt()}</span></div>${body}<div id="hint"></div><div class="row" id="hrow"><button class="btn ghost" id="hb">Ask the coach (hint)</button></div><div id="fb"></div></div>`;
+ const hb=$("hb"); hb.onclick=()=>{ S.hint=true; hb.disabled=true; hb.style.opacity=.4; $("w").textContent=wtxt();
+   let h=c.h&&c.l==="S"?c.h:c.t==="mc"?"Two wrong answers are crossed out.":"Remember: "+Object.entries(MEAN).filter(([k])=>(Array.isArray(c.a)?c.a.includes(k):String(c.a).includes(k))).slice(0,4).map(([k,v])=>`<b>${k}</b> = ${v}`).join(" · ");
+   if(c.t==="mc"&&c.l==="F"){ let n=0; main.querySelectorAll(".opt").forEach(o=>{ if(+o.dataset.i!==c.a&&n<2){o.classList.add("gone");o.disabled=true;n++;} }); }
+   $("hint").innerHTML=`<div class="hint"><b>Hint:</b> ${h}</div>`; save(); };
+ const finish=(ok,shown)=>{ S.answered=true; try{WAT.ans(String(WAT.key(c)).replace(/<[^>]*>/g,"").slice(0,58)+" ["+(c.o&&typeof c.a==="number"?c.o[c.a]:Array.isArray(c.a)?c.a.join(" + "):c.a)+"]",!!ok)}catch(e_){} $("hrow").remove(); let msg, dir; const was=S.pace;
+   if(ok){ const f=worth(), bn=bonus(), tot=f+bn; if(!S.tries[S.cur]&&!S.hint){ S.first++; if(c.l==="S") S.spr++; } S.right++; S.streak++; if(S.tries[S.cur]) S.comeback=true; S.score+=tot; if(was===4) S.top++; S.pace=Math.min(4,was+1); dir=S.pace>was?"up":""; if(S.pace===4&&was<4&&!S.hit4){ S.hit4=true; confetti(90); }
+     msg=`<div class="fb ok"><span class="big">Correct! ${f} + ${bn} pace bonus = ${tot} ${tot>1?"points":"point"}.</span>${S.pace>was?`You <b>accelerate</b> to ${S.pace===4?"top speed":"Pace "+S.pace}.`:"You hold top speed."}<br><b>Because:</b> ${c.why}</div>`; }
+   else { S.streak=0; S.tries[S.cur]=(S.tries[S.cur]||0)+1; if(!S.missed.includes(c.rev)) S.missed.push(c.rev); S.piles[c.l].push(S.cur); S.slow++; S.pace=Math.max(1,was-1); dir=S.pace<was?"down":"";
+     msg=`<div class="fb no"><span class="big">Not yet. ${was>1?`You decelerate to Pace ${S.pace}.`:"You stay at Pace 1."}</span><b>The answer:</b> ${shown}<br><b>Because:</b> ${c.why}<br>This card goes to the bottom of its pile. You will see it again.</div>`; }
+   $("fb").innerHTML=msg+`<div class="row"><button class="btn y" id="next">Next card</button></div>`; drawMap(dir); award();
+   $("next").onclick=()=>{ S.view="pick"; render(); }; $("next").focus(); save(); };
+ if(c.t==="mc") main.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{ const i=+o.dataset.i; main.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(+x.dataset.i===c.a)x.classList.add("ok");}); if(i!==c.a)o.classList.add("no"); finish(i===c.a,c.o[c.a]); });
+ if(c.t==="build"){ const slot=$("slot"); let seq=[];
+   const redraw=()=>{ slot.innerHTML=seq.map((w,i)=>`<span class="tile t${T[w]}">${w}</span>`+(i<seq.length-1?'<b style="color:var(--mute);font-size:20px">+</b>':"")).join(""); $("tray").querySelectorAll("button").forEach(b=>b.disabled=seq.includes(b.dataset.w)); };
+   $("tray").querySelectorAll("button").forEach(b=>b.onclick=()=>{seq.push(b.dataset.w);redraw();}); $("clear").onclick=()=>{seq=[];redraw();};
+   $("check").onclick=()=>{ if(!seq.length)return; $("check").disabled=$("clear").disabled=true; $("tray").querySelectorAll("button").forEach(b=>b.disabled=true); finish(seq.join("|")===c.a.join("|"),c.a.join(" + ")); }; }
+ if(c.t==="type"){ const inp=$("ans"); inp.focus(); const go=()=>{ const v=inp.value.trim().toLowerCase(); if(!v)return; inp.disabled=true; $("check").disabled=true; finish(v===c.a,c.a); }; $("check").onclick=go; inp.onkeydown=e=>{if(e.key==="Enter")go();}; } }
+function end(){ try{WAT.done()}catch(e_){} passport(); const n=S.badges.length, rank=rankOf(n); const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+ main.innerHTML=`<div class="pass"><div class="side"><span>RACE BIB</span></div><div class="in"><div class="kick" style="color:var(--line)">FINISH LINE · OFFICIAL WORD ARCHITECT</div><h2 class="an" style="margin:8px 0 4px;color:var(--line2)">${rank}</h2>
+ <input class="nm" id="nm" maxlength="30" autocomplete="off" placeholder="Type your name here" aria-label="Your name for the race bib"><div style="font-size:12px;margin-top:6px;color:var(--mute)">Blueprint 05 · celer = fast · gress = step · ${today}</div>
+ <div class="st"><div><b>${S.score}</b><span>points (114 is the most)</span></div><div><b>${S.slow}</b><span>times you slowed down</span></div><div><b>${n} of 9</b><span>badges earned</span></div><div><b>${S.first}</b><span>correct first try, no hint</span></div></div>
+ <div class="bgrid">${BADGES.map(b=>`<div class="bcard${S.badges.includes(b[0])?"":" locked"}">${medal(b[0],S.badges.includes(b[0]))}<div><b>${b[1]}</b><span>${b[2]}</span></div></div>`).join("")}</div></div></div>
+ <div class="panel">${S.missed.length?`<b style="font-size:14px">Review these before next time:</b><div class="rev">${S.missed.map(m=>`<span class="word">${m}</span>`).join("")}</div>`:`<p class="lead"><b>No misses.</b> You can explain every part of a celer or gress word.</p>`}
+ <p class="lead" style="margin-top:12px">${n<9?`<b>${9-n} ${9-n>1?"badges":"badge"} still locked.</b> Play again to earn ${9-n>1?"them":"it"} and raise your rank.`:"<b>All 9 badges.</b> You are a Record Breaker."} Type your name on the race bib and show this screen to your teacher.</p>
+ <div class="row"><button class="btn y" id="again">Play again</button></div></div>`; $("again").onclick=()=>{S.view="start";S.score=0;S.pace=1;S.badges=[];S.piles=null;S.celebrated=false;render();}; if(!S.celebrated){S.celebrated=true;confetti(220);} }
+function render(){ ({start,pick,card,end})[S.view](); drawMap(); drawShelf(); save(); }
+function boot(d){ if(d&&d.view&&d.piles){ S=Object.assign(S,d); if(S.view==="card"&&S.answered)S.view="pick"; } render(); }
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script></body></html>
