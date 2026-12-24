@@ -26,12 +26,17 @@
   function unlocked(id){ var i=ORDER.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(bpOf(id)<=(+CFG.openUpTo||0))return true; var d=doneMap(); return !!(d[id]||d[ORDER[i-1]]); }
   /* ---- progress follows the player number to any device (reads the published results sheet) ---- */
   var RES=String(CFG.results||"");
+  /* new class: clear every player's saved progress on this device (the player number and sound settings stay) */
+  function wipe(){ try{ var keys=[], i; for(i=0;i<localStorage.length;i++)keys.push(localStorage.key(i)); keys.forEach(function(k){ if(k==="wa-student"||k==="wa-music"||k==="wa-sound"||k==="wa-reset")return; if(k.indexOf("wa-")===0)localStorage.removeItem(k); }); snap={}; }catch(e){} }
   function sync(cb,force){ var st=student(), fin=function(ok){ if(cb)try{ cb(ok); }catch(e){} };
     if(!RES||!st||!/^https:\/\/docs\.google\.com\//.test(RES))return fin(false);
     var stamp=0; try{ stamp=+sessionStorage.getItem("wa-sync-"+st)||0; }catch(e){}
     if(!force&&Date.now()-stamp<120000)return fin(true);
     var done=false, timer=setTimeout(function(){ if(!done){ done=true; fin(false); } },7000);
     fetch(RES+(RES.indexOf("?")<0?"?":"&")+"t="+Math.floor(Date.now()/60000),{cache:"no-store"}).then(function(r){ return r.ok?r.text():Promise.reject(); }).then(function(txt){
+      var rr=/WA1\|RESET\|menu\|done\|[0-9]+\|([a-z0-9]+)/g, rm, rid="", cut=0; while((rm=rr.exec(txt))){ rid=rm[1]; cut=rr.lastIndex; }
+      if(rid!==(get("wa-reset")||"")){ wipe(); put("wa-reset",rid); }
+      txt=txt.slice(cut);
       var re=/WA1\|([0-9]+)\|([a-z][0-9]+)\|(done|pass)\|[0-9]+\|([^"\r\n]*)/g, m, d=doneMap(), p={}, ch=false; try{ p=JSON.parse(get("wa-passport")||"{}"); }catch(e){}
       while((m=re.exec(txt))){ if(m[1]!==st)continue; if(m[3]==="done"){ if(!d[m[2]]){ d[m[2]]=1; ch=true; } } else { var a=m[4].split("~"), id=a[0], sc=+a[1]||0, bd=+a[2]||0, o=p[id]||(p[id]={game:"",badges:0,score:0,unit:""}); if(sc>(o.score||0)){ o.score=sc; ch=true; } if(bd>(o.badges||0)){ o.badges=bd; ch=true; } } }
       if(ch){ put("wa-done",JSON.stringify(d)); put("wa-passport",JSON.stringify(p)); snap=p; }
@@ -44,6 +49,8 @@
     done:function(){ try{ if(Date.now()-lastDone<60000)return; lastDone=Date.now(); flush(); var d=JSON.parse(get("wa-done")||"{}"); d[game]=(d[game]||0)+1; put("wa-done",JSON.stringify(d)); send("done",""); setTimeout(home,2600); }catch(e){} },
     key:function(o,fb){ if(o==null)return fb||"item"; if(typeof o==="string")return o; var f=["word","q","def","label","w","clue","name"],i; for(i=0;i<f.length;i++)if(typeof o[f[i]]==="string"&&o[f[i]])return o[f[i]]; return (fb||"Choice")+(o.i!=null?" "+(o.i+1):""); },
     test:function(){ return send("test","Test row from the teacher page","TEST"); },
+    newClass:function(){ var id=Date.now().toString(36); if(!send("done",id,"RESET"))return ""; wipe(); put("wa-reset",id); try{ var ks=[], i; for(i=0;i<sessionStorage.length;i++)ks.push(sessionStorage.key(i)); ks.forEach(function(k){ if(k.indexOf("wa-sync-")===0)sessionStorage.removeItem(k); }); }catch(e){} return id; },
+    teacherOk:function(n){ var t=CFG.teachers||[99], i; for(i=0;i<t.length;i++)if(String(t[i])===String(n))return true; return false; },
     flush:flush, items:items };
   /* passport updates (score and badges) are picked up automatically */
   Storage.prototype.setItem=function(k,v){ origSet.apply(this,arguments); try{ if(k==="wa-passport"){ var p=JSON.parse(v), id; for(id in p){ var a=p[id], b=snap[id]||{}; if(a.score!==b.score||a.badges!==b.badges){ send("pass",id+"~"+(a.score||0)+"~"+(a.badges||0)); } } snap=p; } }catch(e){} };

@@ -29,14 +29,24 @@ ol{margin:8px 0 0 20px;font-size:13.5px;line-height:1.65}code{background:#f0f3f8
 @media(max-width:700px){.kpi{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div class="top"><div class="wrap"><h1>WORD ARCHITECTS <span>TEACHER PAGE</span></h1><p>See what the class knows, what they get stuck on, and how each student is doing. Students are numbers only. Nothing on this page is sent anywhere.</p></div></div>
-<div class="wrap">
+<div class="wrap" id="gate" style="display:none">
+ <div class="panel"><h2>This page is for the teacher</h2>
+  <div class="row" style="margin-top:12px"><label>Teacher number <input id="tNum" inputmode="numeric" maxlength="3" style="width:90px;font:600 18px Poppins,Arial,sans-serif;padding:6px 8px;border:2px solid #12335E;border-radius:8px;text-align:center"></label><button class="btn g" id="tGo">Open</button><span id="tErr" class="note" style="margin:0"></span></div>
+  <div class="note"><a href="index.html">Back to all games</a></div></div>
+</div>
+<div class="wrap" id="main" style="display:none">
  <div class="panel"><h2>1. Recording <small>Is the site connected to your Google Form?</small></h2>
   <div class="row" style="margin-top:10px"><span id="conn" class="pill"></span><button class="btn g" id="test">Send a test row</button><span id="testMsg" class="note" style="margin:0"></span></div>
   <div class="note">After you send a test row, open your responses Sheet. A new row that starts with <code>WA1|TEST</code> means recording works. If no row appears, check the link in <code>config.js</code>.</div></div>
  <div class="panel"><h2>2. Load the results <small>From your responses Sheet: File, Download, Comma Separated Values (.csv)</small></h2>
   <div class="drop" id="drop">Drag the .csv file here, or <label style="color:var(--blue2);text-decoration:underline;cursor:pointer">choose a file<input type="file" id="file" accept=".csv,text/csv" style="display:none"></label>.<br><span style="font-size:12px">The file stays on this computer.</span></div>
   <div class="row" style="margin-top:10px"><button class="btn g" id="demo">Show sample data</button><span class="note" style="margin:0">Sample data is made up. Use it to see how the page looks before students play.</span></div>
-  <div class="sample" id="sample">SAMPLE DATA. These 26 students are made up.</div></div>
+  <div class="sample" id="sample">SAMPLE DATA. These 26 students are made up.</div>
+  <div class="note" id="since" style="display:none"></div></div>
+ <div class="panel"><h2>3. Start a new class <small>Reuse the same site, numbers and Sheet with new students</small></h2>
+  <div class="note" style="margin-top:8px">This clears every player number's finished games and badges, so numbers 1, 2, 3… start again at Blueprint 1 on every device. Nothing is deleted from your Sheet: last year's rows stay there, and this page shows only the new class.</div>
+  <div class="row" style="margin-top:10px"><button class="btn g" id="newC">Start a new class</button><span id="newMsg" class="note" style="margin:0"></span></div>
+  <div class="note">To undo it, open your responses Sheet and delete the row that starts with <code>WA1|RESET</code>.</div></div>
  <div id="dash" style="display:none">
   <div class="panel"><h2>Class at a glance</h2><div class="kpi"><div><b id="kS">0</b><span>students with results</span></div><div><b id="kG">0</b><span>games finished, whole class</span></div><div><b id="kF">0%</b><span>answers right on the first try</span></div><div><b id="kA">0</b><span>answers recorded</span></div></div></div>
   <div class="tabs"><button data-t="grid" class="on">Class grid</button><button data-t="items">What the class gets stuck on</button><button data-t="student">One student</button><button data-t="games">By game</button></div>
@@ -49,17 +59,21 @@ ol{margin:8px 0 0 20px;font-size:13.5px;line-height:1.65}code{background:#f0f3f8
  var $=function(i){return document.getElementById(i)}, G=WA_GAMES.list, GI={}; G.forEach(function(g){ GI[g.id]=g; });
  function gname(id){ var g=GI[id]; return g?(g.kind==="r"?"Review "+g.span+": "+g.title:g.kind==="f"?"Finale: "+g.title:"Blueprint "+g.n+": "+g.title):id; }
  function gshort(id){ var g=GI[id]; return g?(g.kind==="r"?"R"+g.span:g.kind==="f"?"Finale":""+g.n):id; }
+ function openUp(){ $("gate").style.display="none"; $("main").style.display="block"; }
+ var okT=false; try{ okT=sessionStorage.getItem("wa-teach")==="1"; }catch(e){}
+ if(WAT.isTeacher()||okT)openUp(); else { $("gate").style.display="block"; var tg=function(){ if(WAT.teacherOk($("tNum").value.trim())){ try{ sessionStorage.setItem("wa-teach","1"); }catch(e){} openUp(); } else $("tErr").textContent="That is not the teacher number."; }; $("tGo").onclick=tg; $("tNum").addEventListener("keydown",function(e){ if(e.key==="Enter")tg(); }); }
+ $("newC").onclick=function(){ if(!WAT.connected){ $("newMsg").textContent="Add your form link to config.js first."; return; } var a=prompt("This clears every player's finished games and badges on every device.\n\nType RESET to start a new class."); if(a===null)return; if(a.trim().toUpperCase()!=="RESET"){ $("newMsg").textContent="Nothing was changed. You need to type RESET."; return; } $("newMsg").textContent=WAT.newClass()?"New class started. Devices pick it up within about five minutes.":"The browser could not send the reset."; };
  $("conn").textContent=WAT.connected?"Connected to a Google Form":"Not connected yet"; $("conn").className="pill "+(WAT.connected?"ok":"no");
  $("test").onclick=function(){ $("testMsg").textContent=WAT.connected?(WAT.test()?"Test row sent. Check your Sheet in a few seconds.":"The browser could not send the row."):"Add your form link to config.js first."; };
  /* ---- parse ---- */
  function csvRows(t){ var rows=[],row=[],cur="",q=false,i,c; for(i=0;i<t.length;i++){ c=t[i]; if(q){ if(c==='"'){ if(t[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; } else if(c==='"')q=true; else if(c===","){ row.push(cur); cur=""; } else if(c==="\n"||c==="\r"){ if(c==="\r"&&t[i+1]==="\n")i++; row.push(cur); rows.push(row); row=[]; cur=""; } else cur+=c; } if(cur||row.length){ row.push(cur); rows.push(row); } return rows; }
  var D=null;
- function build(lines){ var st={}, n=0; lines.forEach(function(L,idx){ var p=L.line.split("|"); if(p[0]!=="WA1"||p.length<6||p[1]==="TEST")return; var s=p[1], g=p[2], type=p[3], sec=+p[4]||0, pay=p.slice(5).join("|");
+ function build(lines){ var st={}, n=0; lines.forEach(function(L,idx){ var p=L.line.split("|"); if(p[0]!=="WA1"||p.length<6||p[1]==="TEST"||p[1]==="RESET")return; var s=p[1], g=p[2], type=p[3], sec=+p[4]||0, pay=p.slice(5).join("|");
    var S=st[s]||(st[s]={}), X=S[g]||(S[g]={start:0,done:0,sec:0,score:0,badges:0,items:{},last:L.ts||""}); X.last=L.ts||X.last; X.sec=Math.max(X.sec,sec);
    if(type==="start")X.start++; else if(type==="done")X.done++; else if(type==="pass"){ var a=pay.split("~"); X.score=Math.max(X.score,+a[1]||0); X.badges=Math.max(X.badges,+a[2]||0); }
    else if(type==="ans")pay.split(";").forEach(function(it){ var a=it.split("~"); if(a.length<4)return; var k=a[0], r=X.items[k]; if(!r){ r=X.items[k]={f:+a[1],w:0,d:0,seen:0}; n++; } r.w=Math.max(r.w,+a[2]||0); r.d=Math.max(r.d,+a[3]||0); r.seen++; }); });
   D={st:st,n:n}; $("dash").style.display=Object.keys(st).length?"block":"none"; if(!Object.keys(st).length)alert("No Word Architects rows were found in that file."); else show("grid"); kpis(); }
- function load(text){ var rows=csvRows(text), lines=[]; rows.forEach(function(r){ var cell=null,i; for(i=0;i<r.length;i++)if(/^WA1\|/.test(r[i])){ cell=r[i]; break; } if(cell)lines.push({ts:r[0],line:cell}); }); $("sample").style.display="none"; build(lines); }
+ function load(text){ var rows=csvRows(text), lines=[]; rows.forEach(function(r){ var cell=null,i; for(i=0;i<r.length;i++)if(/^WA1\|/.test(r[i])){ cell=r[i]; break; } if(cell)lines.push({ts:r[0],line:cell}); }); var cutAt=-1; lines.forEach(function(L,i){ if(/^WA1\|RESET\|/.test(L.line))cutAt=i; }); var sn=$("since"); if(cutAt>=0){ sn.style.display="block"; sn.textContent="Showing results since the last new class was started"+(lines[cutAt].ts?" ("+lines[cutAt].ts+")":"")+". Earlier rows are still in your Sheet."; lines=lines.slice(cutAt+1); } else sn.style.display="none"; $("sample").style.display="none"; build(lines); }
  function stats(X){ var t=0,f=0,k; for(k in X.items){ t++; f+=X.items[k].f; } return {t:t,f:f,p:t?Math.round(f/t*100):null}; }
  function kpis(){ var s=Object.keys(D.st), gd=0,t=0,f=0; s.forEach(function(k){ for(var g in D.st[k]){ var X=D.st[k][g]; if(X.done)gd++; var a=stats(X); t+=a.t; f+=a.f; } }); $("kS").textContent=s.length; $("kG").textContent=gd; $("kF").textContent=t?Math.round(f/t*100)+"%":"–"; $("kA").textContent=t; }
  function meter(p){ return p==null?"–":"<span class='meter'><i class='"+(p<50?"low":p<75?"mid":"")+"' style='width:"+p+"%'></i></span>"+p+"%"; }
