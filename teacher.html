@@ -64,9 +64,9 @@ ol{margin:8px 0 0 20px;font-size:13.5px;line-height:1.65}code{background:#f0f3f8
 </div>
 <script>
 (function(){
- var $=function(i){return document.getElementById(i)}, GALL=WA_GAMES.list, GI={}; GALL.forEach(function(g){ GI[g.id]=g; }); var G=GALL.filter(function(g){ return g.kind!=="t"; }), CK=["t01","t02","t03"], CKN=["Check-in 1 (pre)","Check-in 2 (mid)","Check-in 3 (post)"], PARTS=[["Meaning","Meaning of parts"],["Word sum","Build the word"],["New word","New words"],["In a sentence","Which word fits"]];
- function gname(id){ var g=GI[id]; return g?(g.kind==="t"?"Check-in "+g.n+": "+g.title:g.kind==="r"?"Review "+g.span+": "+g.title:g.kind==="f"?"Finale: "+g.title:"Blueprint "+g.n+": "+g.title):id; }
- function gshort(id){ var g=GI[id]; return g?(g.kind==="r"?"R"+g.span:g.kind==="f"?"Finale":""+g.n):id; }
+ var $=function(i){return document.getElementById(i)}, GALL=WA_GAMES.list.concat(WA_GAMES.list2||[]), GI={}; GALL.forEach(function(g){ GI[g.id]=g; }); var G=GALL.filter(function(g){ return g.kind!=="t"; }), CK=["t01","t02","t03"], CKN=["Check-in 1 (pre)","Check-in 2 (mid)","Check-in 3 (post)"], PARTS=[["Meaning","Meaning of parts"],["Word sum","Build the word"],["New word","New words"],["In a sentence","Which word fits"]];
+ function gname(id){ var g=GI[id]; return g?(g.kind==="s"?"Sentence Blueprint "+g.n+": "+g.title:g.kind==="t"?"Check-in "+g.n+": "+g.title:g.kind==="r"?"Review "+g.span+": "+g.title:g.kind==="f"?"Finale: "+g.title:"Blueprint "+g.n+": "+g.title):id; }
+ function gshort(id){ var g=GI[id]; return g?(g.kind==="s"?"S"+g.n:g.kind==="r"?"R"+g.span:g.kind==="f"?"Finale":""+g.n):id; }
  function openUp(){ $("gate").style.display="none"; $("main").style.display="block"; }
  var okT=false; try{ okT=sessionStorage.getItem("wa-teach")==="1"; }catch(e){}
  if(WAT.isTeacher()||okT)openUp(); else { $("gate").style.display="block"; var tg=function(){ if(WAT.teacherOk($("tNum").value.trim())){ try{ sessionStorage.setItem("wa-teach","1"); }catch(e){} openUp(); } else $("tErr").textContent="That is not the teacher number."; }; $("tGo").onclick=tg; $("tNum").addEventListener("keydown",function(e){ if(e.key==="Enter")tg(); }); }

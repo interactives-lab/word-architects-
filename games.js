@@ -13,5 +13,8 @@ window.WA_GAMES=(function(){
   out.splice(0,0,{id:"t01",kind:"t",n:1,title:"Before you build",bases:"25 questions · not for marks",world:0});
   out.splice(ix("b15")+1,0,{id:"t02",kind:"t",n:2,title:"Halfway",bases:"25 questions · not for marks",world:1});
   out.splice(ix("f30"),0,{id:"t03",kind:"t",n:3,title:"At the end",bases:"25 questions · not for marks",world:3}); }
- return {list:out,worlds:W};
+ /* Level 2: Sentence Architects (more Blueprints are added as they are built) */
+ var S2=[["The Sorting Yard","Nouns"]], W2=[[1,12,"THE SORTING YARD","Unit 1: parts of speech. Send every word to the container for the job it does."]], out2=[];
+ for(var k=0;k<S2.length;k++)out2.push({id:"s"+p2(k+1),kind:"s",n:k+1,title:S2[k][0],bases:S2[k][1],world:0});
+ return {list:out,worlds:W,list2:out2,worlds2:W2};
 })();
