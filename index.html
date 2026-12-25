@@ -65,9 +65,8 @@ footer{margin-top:40px;font-size:12px;color:#8fa3c0;display:flex;gap:16px;flex-w
  function J(k){ try{ return JSON.parse(localStorage.getItem(k)||"{}"); }catch(e){ return {}; } }
  var LV=1; try{ LV=+sessionStorage.getItem("wa-level")||1; }catch(e){}
  function setLv(n){ LV=n; try{ sessionStorage.setItem("wa-level",String(n)); }catch(e){} draw(); window.scrollTo(0,0); }
- function draw2(){ var P=J("wa-passport"), D=J("wa-done"), L=G.list2||[], h="", done=0, badges=0, nextSet=0, W=G.worlds2[0];
-  h="<h2>"+W[2]+" <em>"+W[0]+"–"+W[1]+"</em></h2><div class='sub'>"+W[3]+"</div><div class='grid'>";
-  L.forEach(function(g){ var p=P[g.id]||null, d=D[g.id]||0, open=WAT.unlocked(g.id), isNext=open&&!d&&!nextSet; if(isNext)nextSet=1; if(d>0)done++; if(p)badges+=p.badges||0;
+ function draw2(){ var P=J("wa-passport"), D=J("wa-done"), L=G.list2||[], h="", done=0, badges=0, nextSet=0, cw=-1;
+  L.forEach(function(g){ if(g.world!==cw){ if(cw>=0)h+="</div>"; cw=g.world; var W=G.worlds2[cw]; h+="<h2>"+W[2]+" <em>"+W[0]+"–"+W[1]+"</em></h2><div class='sub'>"+W[3]+"</div><div class='grid'>"; } var p=P[g.id]||null, d=D[g.id]||0, open=WAT.unlocked(g.id), isNext=open&&!d&&!nextSet; if(isNext)nextSet=1; if(d>0)done++; if(p)badges+=p.badges||0;
    var bf=WAT.before(g.id), st=!open?"<span class='chip'>&#128274; Finish "+(bf[0]==="u"?"the Unit "+(+bf.slice(1))+" Review":"Blueprint "+(+bf.slice(1)))+" first</span>":(d>0?"<span class='chip ok'>&#10003; Finished</span>":isNext?"<span class='chip go'>&#9654; Play next</span>":p?"<span class='chip y'>Started</span>":"<span class='chip'>New</span>")+(p&&p.badges?"<span class='chip'>"+p.badges+" badge"+(p.badges>1?"s":"")+"</span>":"")+(p&&p.score?"<span class='chip'>Best "+p.score+"</span>":"");
    var cls="card "+(d>0?"done ":"")+(open?"":"lock ")+(isNext?"next":""), inner="<div class='n'>"+g.n+"</div><div class='t'>"+g.title+"</div><div class='bs'>"+g.bases+"</div><div class='st'>"+st+"</div>";
    h+=open?"<a class='"+cls+"' href='"+g.id+".html'>"+inner+"</a>":"<div class='"+cls+"'>"+inner+"</div>"; });
