@@ -24,12 +24,12 @@
     /* check-ins: before Blueprint 1, after Blueprint 15, and before the finale (config: checks:false leaves them out) */
     if(CFG.checks!==false){ o.unshift("t01"); o.splice(o.indexOf("b15")+1,0,"t02"); o.splice(o.indexOf("f30"),0,"t03"); } return o; })();
   /* Level 2, Sentence Architects: its own order, unlocked on its own */
-  var ORDER2=["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10"];
+  var ORDER2=["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","u01"];
   function ordOf(id){ return ORDER2.indexOf(id)>=0?ORDER2:ORDER; }
   function bpOf(id){ if(id[0]==="t")return id==="t01"?0:id==="t02"?15.5:30.5; return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
   function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }
   function doneMap(){ try{ return JSON.parse(get("wa-done")||"{}"); }catch(e){ return {}; } }
-  function unlocked(id){ var O=ordOf(id), i=O.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(O===ORDER&&bpOf(id)<=(+CFG.openUpTo||0))return true; if(O===ORDER2&&+id.slice(1)<=(+CFG.openUpTo2||0))return true; var d=doneMap(); return !!(d[id]||d[O[i-1]]); }
+  function unlocked(id){ var O=ordOf(id), i=O.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(O===ORDER&&bpOf(id)<=(+CFG.openUpTo||0))return true; if(O===ORDER2&&id[0]==="s"&&+id.slice(1)<=(+CFG.openUpTo2||0))return true; var d=doneMap(); if(id==="u01"&&d["s10"])return true; return !!(d[id]||d[O[i-1]]); }
   /* ---- progress follows the player number to any device (reads the published results sheet) ---- */
   var RES=String(CFG.results||"");
   /* new class: clear every player's saved progress on this device (the player number and sound settings stay) */
