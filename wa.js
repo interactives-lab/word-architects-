@@ -1,7 +1,8 @@
 /* Word Architects: student number, progress recording and menu link. No login. No names. */
 (function(){
   var CFG=window.WA_CONFIG||{}, origSet=Storage.prototype.setItem;
-  var game=(location.pathname.match(/\/play\/([a-z]\d+)\//)||[])[1]||"menu";
+  var game=window.WA_GAME||(location.pathname.match(/\/play\/([a-z]\d+)\//)||[])[1]||"menu";
+  var HOME=window.WA_GAME?"index.html":"../../index.html";
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function put(k,v){ try{ origSet.call(localStorage,k,v); }catch(e){} }
   var action=null, field=null, mm=String(CFG.form||"").match(/forms\/d\/e\/([\w-]+)\/viewform[^#]*?[?&](entry\.\d+)=/);
@@ -19,8 +20,10 @@
   function swap(old,nw){ try{ var keep={}, i, k, keys=[]; for(i=0;i<localStorage.length;i++)keys.push(localStorage.key(i)); keys.forEach(function(k){ if(k==="wa-student"||k==="wa-music"||k==="wa-sound"||k.indexOf("wa-store-")===0)return; keep[k]=localStorage.getItem(k); localStorage.removeItem(k); });
     put("wa-store-"+old,JSON.stringify(keep)); var inb=JSON.parse(get("wa-store-"+nw)||"{}"); for(k in inb)put(k,inb[k]); snap={}; try{ snap=JSON.parse(get("wa-passport")||"{}"); }catch(e){} }catch(e){} }
   /* ---- locking: a game opens when the one before it is finished ---- */
-  var ORDER=(function(){ var o=[], p=function(n){ return (n<10?"0":"")+n; }, n; for(n=1;n<=30;n++){ o.push("b"+p(n)); if(n%2===0)o.push("r"+p(n/2)); } o.push("f30"); return o; })();
-  function bpOf(id){ return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
+  var ORDER=(function(){ var o=[], p=function(n){ return (n<10?"0":"")+n; }, n; for(n=1;n<=30;n++){ o.push("b"+p(n)); if(n%2===0)o.push("r"+p(n/2)); } o.push("f30");
+    /* check-ins: before Blueprint 1, after Blueprint 15, and before the finale (config: checks:false leaves them out) */
+    if(CFG.checks!==false){ o.unshift("t01"); o.splice(o.indexOf("b15")+1,0,"t02"); o.splice(o.indexOf("f30"),0,"t03"); } return o; })();
+  function bpOf(id){ if(id[0]==="t")return id==="t01"?0:id==="t02"?15.5:30.5; return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
   function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }
   function doneMap(){ try{ return JSON.parse(get("wa-done")||"{}"); }catch(e){ return {}; } }
   function unlocked(id){ var i=ORDER.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(bpOf(id)<=(+CFG.openUpTo||0))return true; var d=doneMap(); return !!(d[id]||d[ORDER[i-1]]); }
@@ -58,15 +61,15 @@
   /* small bar: back to the menu, and who is playing */
   var barEl=null;
   function bar(){ if(game==="menu")return; if(!barEl){ barEl=document.createElement("div"); barEl.style.cssText="position:fixed;left:50%;bottom:3px;transform:translateX(-50%);z-index:9998;font:600 12.5px Poppins,Arial,sans-serif;color:rgba(255,255,255,.85);background:rgba(8,12,28,.78);border-radius:12px;padding:5px 14px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)"; document.body.appendChild(barEl); }
-    barEl.innerHTML='<a href="../../index.html" style="color:#FFC629;text-decoration:none">&#8962; Home: all games</a>'+(student()?' &nbsp;·&nbsp; Player '+clean(student()):''); }
+    barEl.innerHTML='<a href="'+HOME+'" style="color:#FFC629;text-decoration:none">&#8962; Home: all games</a>'+(student()?' &nbsp;·&nbsp; Player '+clean(student()):''); }
   var homeEl=null;
   function home(){ if(game==="menu"||homeEl)return; if(!document.getElementById("waKf")){ var st=document.createElement("style"); st.id="waKf"; st.textContent="@keyframes waPop{0%{transform:translateY(40px);opacity:0}100%{transform:translateY(0);opacity:1}}@keyframes waPulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 0 rgba(255,198,41,.7)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 14px rgba(255,198,41,0)}}"; document.head.appendChild(st); }
-    homeEl=document.createElement("a"); homeEl.href="../../index.html"; homeEl.innerHTML="&#10003; FINISHED! &nbsp; BACK TO ALL GAMES &#9656;"; homeEl.style.cssText="position:fixed;right:18px;bottom:18px;z-index:10000;font:400 21px Anton,Impact,sans-serif;letter-spacing:1.5px;background:#FFC629;color:#1B2430;text-decoration:none;border-radius:16px;padding:14px 28px;white-space:nowrap;animation:waPop .5s ease-out both,waPulse 1.8s ease-in-out .5s infinite"; document.body.appendChild(homeEl); if(barEl)barEl.style.display="none"; }
+    homeEl=document.createElement("a"); homeEl.href=HOME; homeEl.innerHTML="&#10003; FINISHED! &nbsp; BACK TO ALL GAMES &#9656;"; homeEl.style.cssText="position:fixed;right:18px;bottom:18px;z-index:10000;font:400 21px Anton,Impact,sans-serif;letter-spacing:1.5px;background:#FFC629;color:#1B2430;text-decoration:none;border-radius:16px;padding:14px 28px;white-space:nowrap;animation:waPop .5s ease-out both,waPulse 1.8s ease-in-out .5s infinite"; document.body.appendChild(homeEl); if(barEl)barEl.style.display="none"; }
   function ask(){ if(student()||CFG.askNumber===false)return; var o=document.createElement("div"); o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(6,10,26,.86);display:flex;align-items:center;justify-content:center;font-family:Poppins,Arial,sans-serif";
     o.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 30px;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)"><div style="font:400 30px Anton,Impact,sans-serif;color:#12335E;letter-spacing:1px">WHO IS PLAYING?</div><div style="font-size:14px;color:#3a4656;margin:8px 0 14px">Type the number your teacher gave you.</div><input id="waNum" inputmode="numeric" maxlength="3" style="width:120px;font:400 34px Anton,Impact,sans-serif;text-align:center;border:2px solid #12335E;border-radius:12px;padding:6px;color:#12335E"><div><button id="waGo" style="margin-top:14px;font:400 18px Anton,Impact,sans-serif;letter-spacing:1px;background:#FFC629;color:#1B2430;border:0;border-radius:10px;padding:10px 26px;cursor:pointer">START</button></div><div id="waErr" style="font-size:12px;color:#c0392b;min-height:16px;margin-top:6px"></div></div>';
     document.body.appendChild(o); var inp=o.querySelector("#waNum"); setTimeout(function(){ inp.focus(); },50);
-    function go(){ var v=inp.value.trim(); if(!/^\d{1,3}$/.test(v)||+v<1){ o.querySelector("#waErr").textContent="Type a number, like 7 or 21."; return; } WAT.setStudent(String(+v)); o.remove(); sync(function(){ if(!unlocked(game))location.replace("../../index.html?locked="+game); },true); }
+    function go(){ var v=inp.value.trim(); if(!/^\d{1,3}$/.test(v)||+v<1){ o.querySelector("#waErr").textContent="Type a number, like 7 or 21."; return; } WAT.setStudent(String(+v)); o.remove(); sync(function(){ if(!unlocked(game))location.replace(HOME+"?locked="+game); },true); }
     o.querySelector("#waGo").onclick=go; inp.addEventListener("keydown",function(e){ e.stopPropagation(); if(e.key==="Enter")go(); }); inp.addEventListener("keyup",function(e){ e.stopPropagation(); }); }
-  function ready(){ if(game!=="menu"&&student()&&!unlocked(game)){ sync(function(){ if(!unlocked(game))location.replace("../../index.html?locked="+game); },true); } if(game!=="menu"){ ask(); bar(); } begin(); }
+  function ready(){ if(game!=="menu"&&student()&&!unlocked(game)){ sync(function(){ if(!unlocked(game))location.replace(HOME+"?locked="+game); },true); } if(game!=="menu"){ ask(); bar(); } begin(); }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready); else ready();
 })();

@@ -8,5 +8,10 @@ window.WA_GAMES=(function(){
  for(var n=1;n<=30;n++){ var w=0; while(n>W[w][1])w++; out.push({id:"b"+p2(n),kind:"b",n:n,title:T[n-1],bases:B[n-1],world:w});
   if(n%2===0){ var r=n/2; out.push({id:"r"+p2(r),kind:"r",n:r,title:R[r-1],bases:"Review of Blueprints "+(n-1)+" and "+n,world:w,span:(n-1)+"–"+n}); } }
  out.push({id:"f30",kind:"f",n:31,title:"The Last Blueprint",bases:"All thirty Blueprints",world:4});
+ /* check-ins (pre, mid, post). They sit in the same order the site unlocks them. */
+ if(!window.WA_CONFIG||window.WA_CONFIG.checks!==false){ var ix=function(id){ for(var i=0;i<out.length;i++)if(out[i].id===id)return i; return -1; };
+  out.splice(0,0,{id:"t01",kind:"t",n:1,title:"Before you build",bases:"25 questions · not for marks",world:0});
+  out.splice(ix("b15")+1,0,{id:"t02",kind:"t",n:2,title:"Halfway",bases:"25 questions · not for marks",world:1});
+  out.splice(ix("f30"),0,{id:"t03",kind:"t",n:3,title:"At the end",bases:"25 questions · not for marks",world:3}); }
  return {list:out,worlds:W};
 })();
