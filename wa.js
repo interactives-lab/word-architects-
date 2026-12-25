@@ -53,6 +53,9 @@
     key:function(o,fb){ if(o==null)return fb||"item"; if(typeof o==="string")return o; var f=["word","q","def","label","w","clue","name"],i; for(i=0;i<f.length;i++)if(typeof o[f[i]]==="string"&&o[f[i]])return o[f[i]]; return (fb||"Choice")+(o.i!=null?" "+(o.i+1):""); },
     test:function(){ return send("test","Test row from the teacher page","TEST"); },
     newClass:function(){ var id=Date.now().toString(36); if(!send("done",id,"RESET"))return ""; wipe(); put("wa-reset",id); try{ var ks=[], i; for(i=0;i<sessionStorage.length;i++)ks.push(sessionStorage.key(i)); ks.forEach(function(k){ if(k.indexOf("wa-sync-")===0)sessionStorage.removeItem(k); }); }catch(e){} return id; },
+    /* teacher page: record a paper check-in for one student (unlocks the next game for that number) */
+    sendAs:function(who,g,type,payload){ if(!action||!/^\d{1,3}$/.test(String(who))||!/^[a-z]\d+$/.test(String(g)))return false; var line=["WA1",String(+who),g,type,0,payload||""].join("|"); try{ var body=new URLSearchParams(); body.append(field,line); fetch(action,{method:"POST",mode:"no-cors",body:body,keepalive:true}); return true; }catch(e){ return false; } },
+    clean:clean,
     teacherOk:function(n){ var t=CFG.teachers||[99], i; for(i=0;i<t.length;i++)if(String(t[i])===String(n))return true; return false; },
     flush:flush, items:items };
   /* passport updates (score and badges) are picked up automatically */
