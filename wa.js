@@ -24,7 +24,7 @@
     /* check-ins: before Blueprint 1, after Blueprint 15, and before the finale (config: checks:false leaves them out) */
     if(CFG.checks!==false){ o.unshift("t01"); o.splice(o.indexOf("b15")+1,0,"t02"); o.splice(o.indexOf("f30"),0,"t03"); } return o; })();
   /* Level 2, Sentence Architects: its own order, unlocked on its own */
-  var ORDER2=["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","u01","s13","s14","s15","s16","s17","s18","s19","u02","s20"];
+  var ORDER2=["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","u01","s13","s14","s15","s16","s17","s18","s19","u02","s20","s21","s22","s23"];
   function ordOf(id){ return ORDER2.indexOf(id)>=0?ORDER2:ORDER; }
   function bpOf(id){ if(id[0]==="t")return id==="t01"?0:id==="t02"?15.5:30.5; return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
   function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }
