@@ -29,8 +29,8 @@ window.WA_GAMES=(function(){
   out3.splice(ix3("q02")+1,0,{id:"c02",kind:"c",n:2,title:"Halfway",bases:"25 questions · not for marks",world:out3[ix3("q02")].world});
   out3.push({id:"c03",kind:"c",n:3,title:"At the end",bases:"25 questions · not for marks",world:out3[out3.length-1].world}); }
  out3.push({id:"f20",kind:"f",n:21,title:"Harbour Light Live",bases:"Every Blueprint",world:out3[out3.length-1].world});
- var S4=[["The Long Answer: The Vanishing","From paragraph to essay"],["The Long Answer: The Empty Ship","Topic, purpose and audience"],["The Long Answer: The Bird War","Thesis statements"],["The Long Answer: The Lost Colony","Outlining"],["The Long Answer: The Unreadable Book","Finding and choosing sources"],["The Long Answer: 72 Seconds","Hooks and introductions"]];
+ var S4=[["The Long Answer: The Vanishing","From paragraph to essay"],["The Long Answer: The Empty Ship","Topic, purpose and audience"],["The Long Answer: The Bird War","Thesis statements"],["The Long Answer: The Lost Colony","Outlining"],["The Long Answer: The Unreadable Book","Finding and choosing sources"],["The Long Answer: Pitch Week","Unit 1 Review · Blueprints 1 to 5","v01",0],["The Long Answer: 72 Seconds","Hooks and introductions"]];
  var W4=[[1,5,"THE LONG ANSWER: THE PITCH","Unit 1: planning an essay. It is 2027, and you write the scripts for a video-essay channel. Every episode is a true story. Bring headphones."],[6,10,"THE LONG ANSWER: THE SCRIPT","Unit 2: writing the essay. The plan is done. Now you write the script, one part at a time, starting with the opening."]];
- var out4=[]; for(var k4=0;k4<S4.length;k4++)out4.push({id:"e"+p2(k4+1),kind:"e",n:k4+1,title:S4[k4][0],bases:S4[k4][1],world:k4<5?0:1});
+ var out4=[]; for(var k4=0,bn4=0;k4<S4.length;k4++){ if(S4[k4][2])out4.push({id:S4[k4][2],kind:"v",n:"\u2605",title:S4[k4][0],bases:S4[k4][1],world:S4[k4][3]||0}); else { bn4++; out4.push({id:"e"+p2(bn4),kind:"e",n:bn4,title:S4[k4][0],bases:S4[k4][1],world:bn4<=5?0:1}); } }
  return {list:out,worlds:W,list2:out2,worlds2:W2,list3:out3,worlds3:W3,list4:out4,worlds4:W4};
 })();
