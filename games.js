@@ -29,5 +29,8 @@ window.WA_GAMES=(function(){
   out3.splice(ix3("q02")+1,0,{id:"c02",kind:"c",n:2,title:"Halfway",bases:"25 questions · not for marks",world:out3[ix3("q02")].world});
   out3.push({id:"c03",kind:"c",n:3,title:"At the end",bases:"25 questions · not for marks",world:out3[out3.length-1].world}); }
  out3.push({id:"f20",kind:"f",n:21,title:"Harbour Light Live",bases:"Every Blueprint",world:out3[out3.length-1].world});
- return {list:out,worlds:W,list2:out2,worlds2:W2,list3:out3,worlds3:W3};
+ var S4=[["The Long Answer: The Vanishing","From paragraph to essay"],["The Long Answer: The Empty Ship","Topic, purpose and audience"],["The Long Answer: The Bird War","Thesis statements"]];
+ var W4=[[1,5,"THE LONG ANSWER: THE PITCH","Unit 1: planning an essay. It is 2027, and you write the scripts for a video-essay channel. Every episode is a true story. Bring headphones."]];
+ var out4=[]; for(var k4=0;k4<S4.length;k4++)out4.push({id:"e"+p2(k4+1),kind:"e",n:k4+1,title:S4[k4][0],bases:S4[k4][1],world:0});
+ return {list:out,worlds:W,list2:out2,worlds2:W2,list3:out3,worlds3:W3,list4:out4,worlds4:W4};
 })();

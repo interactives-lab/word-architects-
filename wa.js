@@ -29,11 +29,12 @@
   /* Level 3, Paragraph Architects */
   var ORDER3=["p01","p02","p03","p04","p05","q01","p06","p07","p08","p09","p10","q02","p11","p12","p13","p14","p15","q03","p16","p17","p18","p19","p20","q04"];
   if(CFG.checks!==false){ ORDER3.unshift("c01"); ORDER3.splice(ORDER3.indexOf("q02")+1,0,"c02"); ORDER3.push("c03"); } ORDER3.push("f20");
-  function ordOf(id){ return ORDER3.indexOf(id)>=0?ORDER3:ORDER2.indexOf(id)>=0?ORDER2:ORDER; }
+  var ORDER4=["e01","e02","e03"];
+  function ordOf(id){ return ORDER4.indexOf(id)>=0?ORDER4:ORDER3.indexOf(id)>=0?ORDER3:ORDER2.indexOf(id)>=0?ORDER2:ORDER; }
   function bpOf(id){ if(id[0]==="t")return id==="t01"?0:id==="t02"?15.5:30.5; return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
   function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }
   function doneMap(){ try{ return JSON.parse(get("wa-done")||"{}"); }catch(e){ return {}; } }
-  function unlocked(id){ var O=ordOf(id), i=O.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(O===ORDER&&bpOf(id)<=(+CFG.openUpTo||0))return true; if(O===ORDER2&&id[0]==="s"&&+id.slice(1)<=(+CFG.openUpTo2||0))return true; if(O===ORDER3&&id[0]==="p"&&+id.slice(1)<=(+CFG.openUpTo3||0))return true; var d=doneMap(); if(id==="u01"&&d["s10"])return true; return !!(d[id]||d[O[i-1]]); }
+  function unlocked(id){ var O=ordOf(id), i=O.indexOf(id); if(i<=0||CFG.lock===false||isTeacher())return true; if(O===ORDER&&bpOf(id)<=(+CFG.openUpTo||0))return true; if(O===ORDER2&&id[0]==="s"&&+id.slice(1)<=(+CFG.openUpTo2||0))return true; if(O===ORDER3&&id[0]==="p"&&+id.slice(1)<=(+CFG.openUpTo3||0))return true; if(O===ORDER4&&id[0]==="e"&&+id.slice(1)<=(+CFG.openUpTo4||0))return true; var d=doneMap(); if(id==="u01"&&d["s10"])return true; return !!(d[id]||d[O[i-1]]); }
   /* ---- progress follows the player number to any device (reads the published results sheet) ---- */
   var RES=String(CFG.results||"");
   /* new class: clear every player's saved progress on this device (the player number and sound settings stay) */
@@ -52,7 +53,7 @@
       if(ch){ put("wa-done",JSON.stringify(d)); put("wa-passport",JSON.stringify(p)); snap=p; }
       try{ sessionStorage.setItem("wa-sync-"+st,String(Date.now())); }catch(e){}
       if(!done){ done=true; clearTimeout(timer); fin(true); } }).catch(function(){ if(!done){ done=true; clearTimeout(timer); fin(false); } }); }
-  var WAT=window.WAT={ sync:sync, roams:!!RES, order:ORDER, unlocked:unlocked, order2:ORDER2, order3:ORDER3, before:function(id){ var O=ordOf(id), i=O.indexOf(id); return i>0?O[i-1]:null; }, isTeacher:isTeacher, game:game, connected:!!action, student:student,
+  var WAT=window.WAT={ sync:sync, roams:!!RES, order:ORDER, unlocked:unlocked, order2:ORDER2, order3:ORDER3, order4:ORDER4, before:function(id){ var O=ordOf(id), i=O.indexOf(id); return i>0?O[i-1]:null; }, isTeacher:isTeacher, game:game, connected:!!action, student:student,
     setStudent:function(n){ n=String(n); var old=student(); if(old&&old!==n)swap(old,n); put("wa-student",n); started=0; begin(); bar(); },
     /* item = what was asked; ok = was this try right? The first try for each item is what the teacher sees. */
     ans:function(item,ok){ try{ var k=clean(item); if(!k)return; var r=items[k]||(items[k]={f:null,w:0,d:0}); if(r.f===null)r.f=ok?1:0; if(ok)r.d=1; else r.w++; if(!dirty[k]){ dirty[k]=1; nDirty++; } if(nDirty>=6)flush(); }catch(e){} },
