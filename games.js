@@ -20,5 +20,6 @@ window.WA_GAMES=(function(){
   out2.splice(0,0,{id:"k01",kind:"k",n:1,title:"Before you build",bases:"25 questions · not for marks",world:0});
   out2.splice(ix2("u02")+1,0,{id:"k02",kind:"k",n:2,title:"Halfway",bases:"25 questions · not for marks",world:out2[ix2("u02")].world});
   out2.push({id:"k03",kind:"k",n:3,title:"At the end",bases:"25 questions · not for marks",world:out2[out2.length-1].world}); }
+ out2.push({id:"f38",kind:"f",n:39,title:"The Last Sentence",bases:"Every core Blueprint",world:out2[out2.length-1].world});
  return {list:out,worlds:W,list2:out2,worlds2:W2};
 })();
