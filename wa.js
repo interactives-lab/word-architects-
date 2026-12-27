@@ -28,7 +28,7 @@
   if(CFG.checks!==false){ ORDER2.unshift("k01"); ORDER2.splice(ORDER2.indexOf("u02")+1,0,"k02"); ORDER2.push("k03"); } ORDER2.push("f38");
   /* Level 3, Paragraph Architects */
   var ORDER3=["p01","p02","p03","p04","p05","q01","p06","p07","p08","p09","p10","q02","p11","p12","p13","p14","p15","q03","p16","p17","p18","p19","p20","q04"];
-  if(CFG.checks!==false){ ORDER3.unshift("c01"); ORDER3.splice(ORDER3.indexOf("q02")+1,0,"c02"); ORDER3.push("c03"); }
+  if(CFG.checks!==false){ ORDER3.unshift("c01"); ORDER3.splice(ORDER3.indexOf("q02")+1,0,"c02"); ORDER3.push("c03"); } ORDER3.push("f20");
   function ordOf(id){ return ORDER3.indexOf(id)>=0?ORDER3:ORDER2.indexOf(id)>=0?ORDER2:ORDER; }
   function bpOf(id){ if(id[0]==="t")return id==="t01"?0:id==="t02"?15.5:30.5; return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
   function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }

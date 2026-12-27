@@ -28,5 +28,6 @@ window.WA_GAMES=(function(){
   out3.splice(0,0,{id:"c01",kind:"c",n:1,title:"Before you build",bases:"25 questions · not for marks",world:0});
   out3.splice(ix3("q02")+1,0,{id:"c02",kind:"c",n:2,title:"Halfway",bases:"25 questions · not for marks",world:out3[ix3("q02")].world});
   out3.push({id:"c03",kind:"c",n:3,title:"At the end",bases:"25 questions · not for marks",world:out3[out3.length-1].world}); }
+ out3.push({id:"f20",kind:"f",n:21,title:"Harbour Light Live",bases:"Every Blueprint",world:out3[out3.length-1].world});
  return {list:out,worlds:W,list2:out2,worlds2:W2,list3:out3,worlds3:W3};
 })();
