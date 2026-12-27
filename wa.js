@@ -27,7 +27,7 @@
   var ORDER2=["s01","s02","s03","s04","s05","s06","s07","s08","s09","s10","s11","s12","u01","s13","s14","s15","s16","s17","s18","s19","u02","s20","s21","s22","s23","u03","s24","s25","s26","s27","s28","s29","u04","s30","s31","s32","u05","s33","s34","s35","s36","s37","u06","s38"];
   if(CFG.checks!==false){ ORDER2.unshift("k01"); ORDER2.splice(ORDER2.indexOf("u02")+1,0,"k02"); ORDER2.push("k03"); } ORDER2.push("f38");
   /* Level 3, Paragraph Architects */
-  var ORDER3=["p01","p02","p03","p04","p05","q01"];
+  var ORDER3=["p01","p02","p03","p04","p05","q01","p06","p07","p08"];
   function ordOf(id){ return ORDER3.indexOf(id)>=0?ORDER3:ORDER2.indexOf(id)>=0?ORDER2:ORDER; }
   function bpOf(id){ if(id[0]==="t")return id==="t01"?0:id==="t02"?15.5:30.5; return id==="f30"?31:id[0]==="r"?+id.slice(1)*2:+id.slice(1); }
   function isTeacher(){ var t=CFG.teachers||[99], s=student(), i; for(i=0;i<t.length;i++)if(String(t[i])===s)return true; return /[?&]teacher/.test(location.search); }
