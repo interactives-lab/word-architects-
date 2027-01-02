@@ -38,6 +38,6 @@ window.WA_GAMES=(function(){
   out4.push({id:"d03",kind:"d",n:3,title:"At the end",bases:"25 questions · not for marks",world:out4[out4.length-1].world}); }
  out4.push({id:"f40",kind:"f",n:21,title:"Inklight",bases:"Every Blueprint",world:out4[out4.length-1].world});
  /* lesson videos: game id -> video file. A "Watch the lesson" button appears under the card. */
- var VIDEOS={b01:"b01-lesson.mp4",b02:"b02-lesson.mp4",b03:"b03-lesson.mp4",b04:"b04-lesson.mp4"};
+ var VIDEOS={b01:"b01-lesson.mp4",b02:"b02-lesson.mp4",b03:"b03-lesson.mp4",b04:"b04-lesson.mp4",b05:"b05-lesson.mp4",b06:"b06-lesson.mp4",b07:"b07-lesson.mp4"};
  return {videos:VIDEOS,list:out,worlds:W,list2:out2,worlds2:W2,list3:out3,worlds3:W3,list4:out4,worlds4:W4};
 })();
