@@ -36,5 +36,6 @@ window.WA_GAMES=(function(){
   out4.splice(0,0,{id:"d01",kind:"d",n:1,title:"Before the first pitch",bases:"25 questions · not for marks",world:0});
   out4.splice(ix4("v02")+1,0,{id:"d02",kind:"d",n:2,title:"Halfway",bases:"25 questions · not for marks",world:out4[ix4("v02")].world});
   out4.push({id:"d03",kind:"d",n:3,title:"At the end",bases:"25 questions · not for marks",world:out4[out4.length-1].world}); }
+ out4.push({id:"f40",kind:"f",n:21,title:"Inklight",bases:"Every Blueprint",world:out4[out4.length-1].world});
  return {list:out,worlds:W,list2:out2,worlds2:W2,list3:out3,worlds3:W3,list4:out4,worlds4:W4};
 })();
